@@ -2,7 +2,12 @@
 
 A complete, beginner-friendly learning website for **Intel 8086 assembly language programming with EMU8086**, presented in a clean W3Schools-style layout.
 
-The content is built from semester class notes, EMU8086 lab code and previous exam papers for **EEE 0714 3233 – Microprocessor and Embedded System** (Department of EEE, Shahjalal University of Science and Technology). Every lesson pairs clear theory with diagrams, working code and a flowchart, so readers can see the logic of a program before reading its instructions.
+The content is built from semester hand notes, EMU8086 lab code and previous exam papers for **EEE 0714 3233 – Microprocessor and Embedded System** (Department of EEE, Shahjalal University of Science and Technology). Every lesson pairs clear theory with diagrams, working code and a flowchart, so readers can see the logic of a program before reading its instructions.
+
+
+**Live website:** https://mubarokkamil.github.io/8086-assembly-language-tutorial/
+
+**Complete hand note (PDF):** [8086 Assembly Language – Hand Note](notes/8086%20Assembly%20Language%20-%20Hand%20Note%20%28Digital%29.pdf): the full 149-page semester hand note, digitized in notebook style.
 
 ---
 
@@ -63,4 +68,4 @@ All code targets **EMU8086** and uses the `.MODEL SMALL` skeleton with DOS `INT 
 
 ## Acknowledgements
 
-Course material is based on lectures, class notes and assignments from **EEE 0714 3233 – Microprocessor and Embedded System**, SUST. Previous-year questions are reproduced for study purposes.
+Course material is based on lectures, hand notes and assignments from **EEE 0714 3233 – Microprocessor and Embedded System**, SUST. Previous-year questions are reproduced for study purposes.
