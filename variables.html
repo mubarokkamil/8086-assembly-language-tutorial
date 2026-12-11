@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables and Data Types | 8086 Assembly Tutorial</title>
+<meta name="description" content="DB, DW, DUP, strings, offsets, little-endian storage and BYTE/WORD PTR.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html" class="active">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Variables and Data Types</h1><p class="lead">DB, DW, DUP, strings, offsets, little-endian storage and BYTE/WORD PTR.</p>
+<div class="navbtns"><a href="names.html">❮ Previous</a><span></span><a href="memory.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#data-types-define-directives">Data types (define directives)</a></li><li><a href="#declaring-a-variable">Declaring a variable</a></li><li><a href="#multiple-values-and-dup">Multiple values, ? and DUP</a></li><li><a href="#little-endian-storage">Little-endian storage</a></li><li><a href="#finding-offsets-of-variables">Finding offsets of variables</a></li><li><a href="#getting-offsets-with-lea">Getting offsets with LEA</a></li><li><a href="#byte-ptr-and-word-ptr">BYTE PTR and WORD PTR</a></li></ol></nav>
+
+<h2 id="data-types-define-directives">Data types (define directives)</h2>
+<div class="tbl"><table class=""><tr><th>Directive</th><th>Name</th><th>Size</th></tr><tr><td><code>DB</code></td><td>Define Byte</td><td>8 bits (1 byte)</td></tr><tr><td><code>DW</code></td><td>Define Word</td><td>16 bits (2 bytes)</td></tr><tr><td><code>DD</code></td><td>Define Double word</td><td>32 bits (4 bytes)</td></tr><tr><td><code>DQ</code></td><td>Define Quad word</td><td>64 bits (8 bytes)</td></tr><tr><td><code>DT</code></td><td>Define Ten bytes</td><td>80 bits (10 bytes)</td></tr></table></div>
+
+<div class="callout warn"><b>Watch out:</b> <b>Correction to the class note:</b> the note lists DD (Define Doubleword) as 3 bytes. A doubleword is <b>4 bytes</b> (32 bits); DQ is 8 and DT is 10.</div>
+<h2 id="declaring-a-variable">Declaring a variable</h2>
+<p>Variables are declared in the <b>.DATA</b> segment as <i>name &nbsp;type &nbsp;value</i>:</p>
+<div class="syntax"><code>NUM  DW  1234H     ; name = NUM, type = DW, value = 1234H</code></div>
+<div class="tbl"><table class=""><tr><th>Declaration</th><th>Valid?</th><th>Why</th></tr><tr><td><code>NUM1 DB 12H</code></td><td>Valid</td><td>12H fits in 8 bits</td></tr><tr><td><code>NUM2 DW 1234H</code></td><td>Valid</td><td>1234H fits in 16 bits</td></tr><tr><td><code>NUM3 DB 1234H</code></td><td>Invalid</td><td>DB holds 8 bits, but 1234H needs 16</td></tr></table></div>
+
+<h2 id="multiple-values-and-dup">Multiple values, ? and DUP</h2>
+<div class="codebox"><div class="code-h"><span>Declarations</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>NUMBERS DW 1234H, 5678H     ; two words in a row
+VALUE1  DW ?                ; uninitialised (no starting value)
+ARRAY   DB 5 DUP(12H)       ; 5 bytes, each = 12H
+BUF     DB 10 DUP(?)        ; 10 empty bytes
+CHAR1   DB 'A'              ; one character (41H)
+MSG     DB 'HELLO$'         ; a string, '$' marks its end for INT 21H/09H
+CR      EQU 0DH             ; EQU gives a constant a name (no memory used)</code></pre></div>
+<p><code>NUMBERS DW 1234H, 5678H</code> is stored as <b>34H 12H 78H 56H</b> from the lower address upward, because of little-endian storage.</p>
+
+<h2 id="little-endian-storage">Little-endian storage</h2>
+<p>One memory address stores only <b>8 bits = 1 byte</b>. A 16-bit word therefore takes two addresses: the <b>low byte goes to
+the low address</b> and the <b>high byte to the high address</b>.</p>
+<figure class="diagram"><svg viewBox="0 0 760 160" style="max-width:988px;margin:0 auto" role="img" aria-label="Little-endian storage: one memory address stores 1 byte" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="30" width="220" height="44" rx="6" class="d-acc"/><text x="130.0" y="57.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">MOV [BX], 1234H</text><text x="130" y="100" font-size="13" text-anchor="middle" class="d-muted">BX = 2000H</text><rect x="300" y="20" width="120" height="40" rx="6" class="d-head"/><text x="360.0" y="44.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">Address</text><rect x="420" y="20" width="120" height="40" rx="6" class="d-head"/><text x="480.0" y="44.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">Data</text><rect x="300" y="60" width="120" height="40" rx="6" class="d-box"/><text x="360.0" y="84.9" font-size="14" text-anchor="middle" class="d-t">2000H</text><rect x="420" y="60" width="120" height="40" rx="6" class="d-acc2"/><text x="480.0" y="85.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">34H</text><rect x="300" y="100" width="120" height="40" rx="6" class="d-box"/><text x="360.0" y="124.9" font-size="14" text-anchor="middle" class="d-t">2001H</text><rect x="420" y="100" width="120" height="40" rx="6" class="d-acc3"/><text x="480.0" y="125.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">12H</text><text x="560" y="85" font-size="12.5" text-anchor="start" class="d-t">low byte → low address</text><text x="560" y="125" font-size="12.5" text-anchor="start" class="d-t">high byte → high address</text><line x1="240" y1="52" x2="296" y2="80" class="d-arrow" marker-end="url(#ah)"/></svg><figcaption>Little-endian storage: one memory address stores 1 byte</figcaption></figure>
+
+<h2 id="finding-offsets-of-variables">Finding offsets of variables</h2>
+<p>Variables are placed one after another in the data segment. Each DB takes 1 byte, each DW 2 bytes, a string takes one byte per character.</p>
+<div class="codebox"><div class="code-h"><span>Given (starting at offset 0000H)</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>A DB 7
+B DW 1ABCH
+C DB 'HELLO'
+D DB 3</code></pre></div>
+<figure class="diagram"><svg viewBox="0 0 780 150" style="max-width:1014px;margin:0 auto" role="img" aria-label="Memory layout of A, B, C, D starting at offset 0000H" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="40" width="78" height="44" rx="6" class="d-acc"/><text x="59.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">07H</text><text x="59" y="104" font-size="12" text-anchor="middle" class="d-muted">0000H</text><text x="59" y="30" font-size="15" text-anchor="middle" class="d-t" font-weight="700">A</text><rect x="102" y="40" width="78" height="44" rx="6" class="d-acc2"/><text x="141.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">BCH</text><text x="141" y="104" font-size="12" text-anchor="middle" class="d-muted">0001H</text><text x="141" y="30" font-size="15" text-anchor="middle" class="d-t" font-weight="700">B</text><rect x="184" y="40" width="78" height="44" rx="6" class="d-acc2"/><text x="223.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">1AH</text><text x="223" y="104" font-size="12" text-anchor="middle" class="d-muted">0002H</text><rect x="266" y="40" width="78" height="44" rx="6" class="d-acc3"/><text x="305.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">'H'</text><text x="305" y="104" font-size="12" text-anchor="middle" class="d-muted">0003H</text><text x="305" y="30" font-size="15" text-anchor="middle" class="d-t" font-weight="700">C</text><rect x="348" y="40" width="78" height="44" rx="6" class="d-acc3"/><text x="387.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">'E'</text><text x="387" y="104" font-size="12" text-anchor="middle" class="d-muted">0004H</text><rect x="430" y="40" width="78" height="44" rx="6" class="d-acc3"/><text x="469.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">'L'</text><text x="469" y="104" font-size="12" text-anchor="middle" class="d-muted">0005H</text><rect x="512" y="40" width="78" height="44" rx="6" class="d-acc3"/><text x="551.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">'L'</text><text x="551" y="104" font-size="12" text-anchor="middle" class="d-muted">0006H</text><rect x="594" y="40" width="78" height="44" rx="6" class="d-acc3"/><text x="633.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">'O'</text><text x="633" y="104" font-size="12" text-anchor="middle" class="d-muted">0007H</text><rect x="676" y="40" width="78" height="44" rx="6" class="d-acc4"/><text x="715.0" y="67.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">03H</text><text x="715" y="104" font-size="12" text-anchor="middle" class="d-muted">0008H</text><text x="715" y="30" font-size="15" text-anchor="middle" class="d-t" font-weight="700">D</text><text x="400" y="135" font-size="12.5" text-anchor="middle" class="d-muted">A DB 7   |   B DW 1ABCH (2 bytes, low byte first)   |   C DB 'HELLO' (5 bytes)   |   D DB 3</text></svg><figcaption>Memory layout of A, B, C, D starting at offset 0000H</figcaption></figure>
+<div class="tbl"><table class=""><tr><th>Variable</th><th>Type</th><th>Offset</th><th>Contents</th></tr><tr><td>A</td><td>DB</td><td>0000H</td><td>07H</td></tr><tr><td>B</td><td>DW</td><td>0001H–0002H</td><td>0001H = BCH, 0002H = 1AH</td></tr><tr><td>C</td><td>DB × 5</td><td>0003H–0007H</td><td>'H' 'E' 'L' 'L' 'O' = 48H 45H 4CH 4CH 4FH</td></tr><tr><td>D</td><td>DB</td><td>0008H</td><td>03H</td></tr></table></div>
+
+
+<h2 id="getting-offsets-with-lea">Getting offsets with LEA</h2>
+<p><code>LEA BX, var</code> puts the offset of a variable into BX. Each variable starts right after the previous one, so the offsets
+follow from the sizes.</p>
+<div class="codebox"><div class="code-h"><span>Example from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.DATA
+    A   DB 'ME$'       ; 3 bytes  -&gt; offset 0000H
+    B   DB 22H         ; 1 byte   -&gt; offset 0003H
+    MSG DB 'HELLO$'    ; 6 bytes  -&gt; offset 0004H
+    C   DB 11H         ; 1 byte   -&gt; offset 000AH
+.CODE
+    LEA BX, A          ; BX = 0000H
+    LEA BX, B          ; BX = 0003H
+    LEA BX, MSG        ; BX = 0004H
+    LEA BX, C          ; BX = 000AH</code></pre></div>
+<div class="callout tip"><b>Exam tip:</b> Add a variable before MSG and its offset changes. Always count bytes from the top of .DATA (a string counts one byte per character, including '$').</div>
+
+<h2 id="byte-ptr-and-word-ptr">BYTE PTR and WORD PTR</h2>
+<p>When the size of a memory operand is unclear, a <b>PTR</b> operator tells the assembler how many bytes to use.</p>
+<div class="codebox"><div class="code-h"><span>PTR examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>NUM1 DW 1234H
+MOV AL, BYTE PTR NUM1    ; reads only the low byte: AL = 34H
+MOV AX, WORD PTR NUM1    ; reads both bytes:       AX = 1234H
+MOV BYTE PTR [BX], 5     ; store 05H as one byte
+MOV WORD PTR [BX], 5     ; store 0005H as two bytes</code></pre></div>
+<div class="callout warn"><b>Watch out:</b> MOV [BX], 5 alone is ambiguous: the assembler does not know if [BX] is a byte or a word. Add BYTE PTR or WORD PTR.</div>
+
+<div class="navbtns"><a href="names.html">❮ Previous</a><span></span><a href="memory.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

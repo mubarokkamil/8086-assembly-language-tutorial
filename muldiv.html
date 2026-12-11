@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUL, DIV and Expressions | 8086 Assembly Tutorial</title>
+<meta name="description" content="Multiplication, division and the expression problems that appear every year.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html" class="active">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>MUL, DIV and Expressions</h1><p class="lead">Multiplication, division and the expression problems that appear every year.</p>
+<div class="navbtns"><a href="arithmetic.html">❮ Previous</a><span></span><a href="stack.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#mul-and-imul">MUL and IMUL</a></li><li><a href="#div-and-idiv">DIV and IDIV</a></li><li><a href="#8-bit-vs-16-bit-division">8-bit vs 16-bit division</a></li><li><a href="#idiv-signed-division">IDIV: signed division</a></li><li><a href="#multiplying-and-dividing-by-powers-of-2">Multiplying and dividing by powers of 2</a></li><li><a href="#expression-problems-asked-in-finals">Expression problems (asked in finals)</a></li></ol></nav>
+
+<h2 id="mul-and-imul">MUL and IMUL</h2>
+<p><code>MUL</code> multiplies <b>unsigned</b> numbers, <code>IMUL</code> <b>signed</b> numbers. One operand is always the accumulator,
+so you write only the other one.</p>
+<figure class="diagram"><svg viewBox="0 0 900 165" style="max-width:1170px;margin:0 auto" role="img" aria-label="Where MUL and DIV take their operands and put the result" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><text x="20" y="24" font-size="14" text-anchor="start" class="d-t" font-weight="700">MUL / IMUL (unsigned / signed)</text><rect x="20" y="36" width="80" height="36" rx="6" class="d-acc"/><text x="60.0" y="58.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AL</text><text x="115" y="60" font-size="18" text-anchor="middle" class="d-t" font-weight="700">×</text><rect x="130" y="36" width="110" height="36" rx="6" class="d-box"/><text x="185.0" y="58.55" font-size="13" text-anchor="middle" class="d-t">8-bit src</text><text x="258" y="60" font-size="18" text-anchor="middle" class="d-t" font-weight="700">=</text><rect x="275" y="36" width="90" height="36" rx="6" class="d-acc3"/><text x="320.0" y="58.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AX</text><rect x="20" y="82" width="80" height="36" rx="6" class="d-acc"/><text x="60.0" y="104.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AX</text><text x="115" y="106" font-size="18" text-anchor="middle" class="d-t" font-weight="700">×</text><rect x="130" y="82" width="110" height="36" rx="6" class="d-box"/><text x="185.0" y="104.55" font-size="13" text-anchor="middle" class="d-t">16-bit src</text><text x="258" y="106" font-size="18" text-anchor="middle" class="d-t" font-weight="700">=</text><rect x="275" y="82" width="60" height="36" rx="6" class="d-acc3"/><text x="305.0" y="104.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">DX</text><rect x="337" y="82" width="60" height="36" rx="6" class="d-acc3"/><text x="367.0" y="104.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AX</text><text x="420" y="24" font-size="14" text-anchor="start" class="d-t" font-weight="700">DIV / IDIV (unsigned / signed)</text><rect x="420" y="36" width="80" height="36" rx="6" class="d-acc"/><text x="460.0" y="58.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AX</text><text x="515" y="60" font-size="18" text-anchor="middle" class="d-t" font-weight="700">÷</text><rect x="530" y="36" width="100" height="36" rx="6" class="d-box"/><text x="580.0" y="58.55" font-size="13" text-anchor="middle" class="d-t">8-bit src</text><text x="645" y="60" font-size="18" text-anchor="middle" class="d-t">→</text><rect x="665" y="36" width="110" height="36" rx="6" class="d-acc3"/><text x="720.0" y="58.375" font-size="12.5" text-anchor="middle" class="d-t" font-weight="700">AL = quot.</text><rect x="778" y="36" width="110" height="36" rx="6" class="d-acc2"/><text x="833.0" y="58.375" font-size="12.5" text-anchor="middle" class="d-t" font-weight="700">AH = rem.</text><rect x="420" y="82" width="40" height="36" rx="6" class="d-acc"/><text x="440.0" y="104.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">DX</text><rect x="462" y="82" width="40" height="36" rx="6" class="d-acc"/><text x="482.0" y="104.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">AX</text><text x="515" y="106" font-size="18" text-anchor="middle" class="d-t" font-weight="700">÷</text><rect x="530" y="82" width="100" height="36" rx="6" class="d-box"/><text x="580.0" y="104.55" font-size="13" text-anchor="middle" class="d-t">16-bit src</text><text x="645" y="106" font-size="18" text-anchor="middle" class="d-t">→</text><rect x="665" y="82" width="110" height="36" rx="6" class="d-acc3"/><text x="720.0" y="104.375" font-size="12.5" text-anchor="middle" class="d-t" font-weight="700">AX = quot.</text><rect x="778" y="82" width="110" height="36" rx="6" class="d-acc2"/><text x="833.0" y="104.375" font-size="12.5" text-anchor="middle" class="d-t" font-weight="700">DX = rem.</text><text x="450" y="150" font-size="12.5" text-anchor="middle" class="d-muted">The source must be a register or memory, never an immediate:  DIV 5 is invalid  →  MOV BL,5 / DIV BL</text></svg><figcaption>Where MUL and DIV take their operands and put the result</figcaption></figure>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Operation</th><th>Result in</th></tr><tr><td><code>MUL BL</code></td><td>AL × BL</td><td>AX</td></tr><tr><td><code>MUL BX</code></td><td>AX × BX</td><td>DX:AX (DX = high word)</td></tr><tr><td><code>IMUL BL</code></td><td>AL × BL, signed</td><td>AX</td></tr><tr><td><code>IMUL BX</code></td><td>AX × BX, signed</td><td>DX:AX</td></tr></table></div>
+<div class="callout note"><b>Note:</b> After MUL, CF = OF = 1 if the upper half (AH or DX) holds part of the answer, else 0. After IMUL, CF = OF = 0 when the upper half is just the sign extension.</div>
+<div class="codebox"><div class="code-h"><span>MUL vs IMUL (2017)</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 0100H
+MOV CX, 0FFFFH
+MUL CX          ; 0100H × FFFFH = 00FFFF00H  -&gt;  DX = 00FFH, AX = FF00H, CF = OF = 1
+MOV AX, 0100H
+IMUL CX         ; 256 × (−1) = −256 = FFFFFF00H -&gt; DX = FFFFH, AX = FF00H, CF = OF = 0</code></pre></div>
+
+<h2 id="div-and-idiv">DIV and IDIV</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Dividend</th><th>Quotient</th><th>Remainder</th></tr><tr><td><code>DIV BL</code></td><td>AX</td><td>AL</td><td>AH</td></tr><tr><td><code>DIV CX</code></td><td>DX:AX</td><td>AX</td><td>DX</td></tr></table></div>
+<ul><li>The divisor can be an 8- or 16-bit <b>register or memory</b>, but <b>not an immediate</b>: <code>DIV 5</code> is invalid; write <code>MOV BL,5 / DIV BL</code>.</li><li><b>Clear the upper half first</b>: <code>MOV AH,0</code> before an 8-bit DIV, <code>MOV DX,0</code> before a 16-bit DIV. Otherwise old data in AH/DX joins the dividend.</li><li>For IDIV use <code>CBW</code> (AL → AX) or <code>CWD</code> (AX → DX:AX) to sign-extend instead of clearing.</li><li>If the quotient does not fit (or the divisor is 0) the CPU raises a divide-error interrupt.</li></ul>
+<section class="example" id="p26"><h3>25 ÷ 4</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 0       ; clear AH (and AL)
+MOV AL, 25
+MOV BL, 4
+DIV BL          ; AX / BL</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 0, AL = 25"] --> C1["BL = 4"] --> D1["DIV BL"] --> E1x(["AL = 6 (quotient)<br/>AH = 1 (remainder)"])
+</pre></figure></div></div><div class="explain"><p>Result: <b>AL = 6</b>, <b>AH = 1</b>, because 25 = 4 × 6 + 1.</p></div></section>
+
+
+<h2 id="8-bit-vs-16-bit-division">8-bit vs 16-bit division</h2>
+<div class="tbl"><table class=""><tr><th></th><th>8-bit division (<code>DIV BL</code>)</th><th>16-bit division (<code>DIV CX</code>)</th></tr><tr><td>Dividend</td><td>16-bit value in AX</td><td>32-bit value in DX:AX</td></tr><tr><td>Divisor</td><td>8-bit register or memory byte</td><td>16-bit register or memory word</td></tr><tr><td>Quotient</td><td>AL</td><td>AX</td></tr><tr><td>Remainder</td><td>AH</td><td>DX</td></tr><tr><td>Largest quotient</td><td>2<sup>8</sup> − 1 = 255</td><td>2<sup>16</sup> − 1 = 65,535</td></tr><tr><td>Speed</td><td>faster</td><td>slower</td></tr></table></div>
+<div class="codebox"><div class="code-h"><span>More examples from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; 40 ÷ 3
+MOV AH, 00H        ; clear AH (or MOV AX, 0)
+MOV AL, 28H        ; 28H = 40
+MOV BL, 03H
+DIV BL             ; AL = 0DH (13), AH = 01H (1)
+
+; 1000 ÷ 30 (16-bit)
+MOV DX, 0          ; clear DX
+MOV AX, 1000       ; dividend = 1000
+MOV CX, 30         ; divisor = 30
+DIV CX             ; AX = 33 (quotient), DX = 10 (remainder)</code></pre></div>
+<div class="callout warn"><b>Watch out:</b> <b>Correction to the class note:</b> in the 25 ÷ 4 example the divisor line reads <code>MOV AL,4</code>, which would overwrite the dividend. It must be <code>MOV BL,4</code> (then <code>DIV BL</code>).</div>
+
+<h2 id="idiv-signed-division">IDIV: signed division</h2>
+<p>For DIV you clear the upper half to 0. For IDIV that is wrong for negative numbers, because a negative number's upper
+bits must be all 1s. So you <b>sign-extend</b> instead:</p>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Meaning</th><th>Use before</th></tr><tr><td><code>CBW</code></td><td>Convert Byte to Word: copy bit 7 of AL into all of AH</td><td>8-bit IDIV</td></tr><tr><td><code>CWD</code></td><td>Convert Word to Doubleword: copy bit 15 of AX into all of DX</td><td>16-bit IDIV</td></tr></table></div>
+<div class="codebox"><div class="code-h"><span>Examples from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; -40 ÷ 3  (8-bit)
+MOV AL, -40        ; AL = D8H
+CBW                ; AX = FFD8H
+MOV BL, 3
+IDIV BL            ; AL = F3H (-13), AH = FFH (-1)
+
+; 1000 ÷ -10  (16-bit)
+MOV AX, 1000
+CWD                ; DX:AX = 0000:03E8H
+MOV BX, -10
+IDIV BX            ; AX = FF9CH (-100), DX = 0000H (0)</code></pre></div>
+<div class="callout key"><b>Key idea:</b> In 8086 signed division the <b>remainder always takes the sign of the dividend</b>: −40 ÷ 3 gives −13 remainder −1 (because 3 × −13 − 1 = −40).</div>
+<div class="demo" data-demo="divcalc"></div>
+
+<h2 id="multiplying-and-dividing-by-powers-of-2">Multiplying and dividing by powers of 2</h2>
+<p><code>SHL reg,1</code> doubles a number and <code>SHR reg,1</code> halves it (unsigned). They are faster than MUL/DIV.
+To shift more than once, put the count in CL: <code>MOV CL,3 / SHR AX,CL</code> divides by 8. See <a href="shift-rotate.html">Shift and Rotate</a>.</p>
+
+<h2 id="expression-problems-asked-in-finals">Expression problems (asked in finals)</h2>
+<p>Each problem is written out from the class notes. Variables A and B are words; registers are as given in the question.</p>
+<section class="example" id="p27"><h3>CX = 5 × AL − 6 × BH + (BH / 8) <span class="tag">2018, 2024</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV DL, 5
+MUL DL          ; AX = 5 × AL
+MOV CX, AX      ; save
+MOV AL, BH
+MOV DL, 6
+MUL DL          ; AX = 6 × BH
+SUB CX, AX      ; CX = 5AL − 6BH
+MOV AL, BH
+MOV AH, 0       ; AX = BH (clear AH before DIV)
+MOV DL, 8
+DIV DL          ; AL = BH / 8
+MOV AH, 0
+ADD CX, AX      ; CX = 5AL − 6BH + BH/8</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 5 × AL"] --> C1["CX = AX"] --> D1["AX = 6 × BH"]
+D1 --> E1x["CX = CX − AX"] --> F1["AX = BH (AH = 0)"] --> G1["AL = AX / 8"]
+G1 --> H1["AH = 0"] --> I1(["CX = CX + AX"])
+</pre></figure></div></div></section>
+<section class="example" id="p28"><h3>CX = AX − (2 × BH − AH / 2) <span class="tag">2018, 2024</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV DL, BH
+SHL DL, 1       ; DL = 2 × BH
+MOV DH, AH
+SHR DH, 1       ; DH = AH / 2
+SUB DL, DH      ; DL = 2BH − AH/2
+MOV DH, 0       ; DX = DL
+MOV CX, AX
+SUB CX, DX      ; CX = AX − (2BH − AH/2)</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DL = BH, shift left: 2BH"] --> C1["DH = AH, shift right: AH/2"]
+C1 --> D1["DL = DL − DH"] --> E1x["DH = 0"] --> F1["CX = AX"] --> G1(["CX = CX − DX"])
+</pre></figure></div></div></section>
+<section class="example" id="p29"><h3>AX = BX² + CX² <span class="tag">2018, 2024</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, BX
+MUL BX          ; DX:AX = BX²
+MOV SI, AX      ; save low word
+MOV DI, DX      ; save high word
+MOV AX, CX
+MUL CX          ; DX:AX = CX²
+ADD AX, SI      ; low words
+ADC DX, DI      ; high words + carry  -&gt;  DX:AX = BX² + CX²</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DX:AX = BX × BX"] --> C1["SI = AX, DI = DX"] --> D1["DX:AX = CX × CX"]
+D1 --> E1x["AX = AX + SI"] --> F1(["DX = DX + DI + CF"])
+</pre></figure></div></div><div class="explain"><p>Squares overflow 16 bits easily (770² &gt; 65535), so the sum is kept in <b>DX:AX</b>. If the values are small, DX = 0 and AX alone holds the answer.</p></div></section>
+<section class="example" id="p30"><h3>B = 10 × (A − B) − A <span class="tag">2020, 2022</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+SUB AX, B       ; AX = A − B
+MOV BX, 10
+IMUL BX         ; AX = 10 × (A − B)
+SUB AX, A       ; AX = 10(A − B) − A
+MOV B, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A − B"] --> C1["AX = AX × 10"] --> D1["AX = AX − A"] --> E1x(["B = AX"])
+</pre></figure></div></div></section>
+<section class="example" id="p31"><h3>A = (A × A − A) / 8 <span class="tag">2020, 2022</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+IMUL A          ; AX = A × A
+SUB AX, A       ; AX = A×A − A
+MOV BX, 8
+CWD             ; sign-extend AX into DX
+IDIV BX         ; AX = (A×A − A) / 8
+MOV A, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A × A"] --> C1["AX = AX − A"] --> D1["DX:AX / 8"] --> E1x(["A = AX"])
+</pre></figure></div></div><div class="explain"><p>Because A×A − A = A(A − 1) is never negative, <code>MOV CL,3 / SHR AX,CL</code> gives the same answer.</p></div></section>
+<section class="example" id="p32"><h3>A = 5 × A − 12 × B <span class="tag">2017</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+MOV BX, 5
+IMUL BX         ; AX = 5 × A
+MOV CX, AX      ; save
+MOV AX, B
+MOV BX, 12
+IMUL BX         ; AX = 12 × B
+SUB CX, AX      ; CX = 5A − 12B
+MOV A, CX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 5 × A"] --> C1["CX = AX"] --> D1["AX = 12 × B"] --> E1x["CX = CX − AX"] --> F1(["A = CX"])
+</pre></figure></div></div></section>
+<section class="example" id="p33"><h3>B = (A − B) × (B + 10) <span class="tag">2017</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+SUB AX, B       ; AX = A − B
+MOV BX, B
+ADD BX, 10      ; BX = B + 10
+IMUL BX         ; AX = (A − B) × (B + 10)
+MOV B, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A − B"] --> C1["BX = B + 10"] --> D1["AX = AX × BX"] --> E1x(["B = AX"])
+</pre></figure></div></div></section>
+<div class="callout tip"><b>Exam tip:</b> Do the A = … problem after the B = … problem if both use the old A. Write a comment on each line in the exam: it earns marks.</div>
+
+<div class="navbtns"><a href="arithmetic.html">❮ Previous</a><span></span><a href="stack.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

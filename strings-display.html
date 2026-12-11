@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Displaying Strings | 8086 Assembly Tutorial</title>
+<meta name="description" content="AH = 09H, LEA, &#x27;$&#x27;, new lines and case conversion.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html" class="active">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Displaying Strings</h1><p class="lead">AH = 09H, LEA, '$', new lines and case conversion.</p>
+<div class="navbtns"><a href="io.html">❮ Previous</a><span></span><a href="mov.html">Next ❯</a></div>
+
+
+<h2 id="displaying-a-string-with-ah-09h">Displaying a string with AH = 09H</h2>
+<p>Function 09H prints every character starting at address DS:DX until it meets a <b>'$'</b>. So a string for 09H must end with '$'.</p>
+<div class="syntax"><code>LEA DX, MSG     ; DX = offset of MSG
+MOV AH, 09H
+INT 21H</code></div>
+<p><code>LEA</code> (Load Effective Address) puts the <b>address</b> of a variable into a register, not its contents.
+<code>LEA DX, MSG</code> gives the same result as <code>MOV DX, OFFSET MSG</code>.</p>
+
+<section class="example" id="p14"><h3>Display 'Hello!'</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG DB 'Hello!$'     ; '$' must be at the end
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG          ; load offset address of MSG into DX
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Hello!</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B["Init DS"]
+B --> C["DX = address of MSG"]
+C --> D[/"AH = 09H: print until '$'"/]
+D --> E(["Exit"])
+</pre></figure></div></div></section>
+
+<section class="example" id="p15"><h3>Display two strings on two lines <span class="tag">Class / EMU8086 lec_15</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG DB 'Line 1', 0DH, 0AH, 'Line 2$'   ; CR, LF inside the string
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Line 1
+Line 2</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B["Init DS"]
+B --> C[/"Print MSG (contains CR LF)"/]
+C --> D(["Exit"])
+</pre></figure></div></div></section>
+<p>Another way, used in class, is to define the codes once with EQU and print two separate messages:</p>
+<div class="codebox"><div class="code-h"><span>Using EQU constants</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>CR EQU 0DH
+LF EQU 0AH
+.DATA
+    MSG1 DB 'First line$'
+    MSG2 DB CR, LF, 'Second line$'
+.CODE
+    ...
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+    LEA DX, MSG2
+    INT 21H</code></pre></div>
+
+<section class="example" id="p16"><h3>Display 'H' and 'L' from 'HELLO'</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG DB 'HELLO$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AH, 02H
+    MOV DL, [MSG+0]      ; first character 'H'
+    INT 21H
+    MOV DL, [MSG+2]      ; third character 'L'
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>HL</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B["Init DS"]
+B --> C[/"Display MSG+0 = 'H'"/]
+C --> D[/"Display MSG+2 = 'L'"/]
+D --> E(["Exit"])
+</pre></figure></div></div></section>
+
+<h2 id="case-conversion">Case conversion</h2>
+<p>Upper- and lowercase letters differ by exactly <b>20H</b> in ASCII ('A' = 41H, 'a' = 61H).</p>
+<section class="example" id="p17"><h3>Lowercase to uppercase with a message <span class="tag">2017, 2018, 2023</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    CR EQU 0DH
+    LF EQU 0AH
+    MSG1 DB 'ENTER A LOWER CASE LETTER: $'
+    MSG2 DB CR, LF, 'IN UPPER CASE IT IS: '
+    CHAR DB ?, '$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, MSG1         ; prompt
+    MOV AH, 09H
+    INT 21H
+
+    MOV AH, 01H          ; read the lowercase letter
+    INT 21H
+    SUB AL, 20H          ; convert to uppercase
+    MOV CHAR, AL         ; store it inside the message
+
+    LEA DX, MSG2         ; prints the text and the letter
+    MOV AH, 09H
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>ENTER A LOWER CASE LETTER: a
+IN UPPER CASE IT IS: A</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B[/"Print prompt MSG1"/]
+B --> C[/"Read letter → AL"/]
+C --> D["AL = AL − 20H"]
+D --> E["CHAR = AL"]
+E --> F[/"Print MSG2 + CHAR"/]
+F --> G(["Exit"])
+</pre></figure></div></div></section>
+<p>Because <code>CHAR</code> sits directly after MSG2 (which has no '$'), one 09H call prints the message and the letter together,
+stopping at the '$' after CHAR.</p>
+
+<section class="example" id="p18"><h3>Uppercase letter shown in lowercase at the next position <span class="tag">2024</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AH, 01H          ; read an uppercase letter (it is echoed)
+    INT 21H
+    ADD AL, 20H          ; convert to lowercase
+    MOV DL, AL
+    MOV AH, 02H          ; print right after it on the same line
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Bb</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B[/"Read uppercase letter → AL"/]
+B --> C["AL = AL + 20H"]
+C --> D[/"Display AL"/]
+D --> E(["Exit"])
+</pre></figure></div></div></section>
+
+<div class="navbtns"><a href="io.html">❮ Previous</a><span></span><a href="mov.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

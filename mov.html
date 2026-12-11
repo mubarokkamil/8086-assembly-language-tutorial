@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Transfer: MOV, XCHG, LEA | 8086 Assembly Tutorial</title>
+<meta name="description" content="Copying data, the MOV rules, swapping values and clearing registers.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html" class="active">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Data Transfer: MOV, XCHG, LEA</h1><p class="lead">Copying data, the MOV rules, swapping values and clearing registers.</p>
+<div class="navbtns"><a href="strings-display.html">❮ Previous</a><span></span><a href="arithmetic.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#mov-copy-data">MOV: copy data</a></li><li><a href="#rules-valid-or-invalid">Rules (valid or invalid?)</a></li><li><a href="#xchg-swap-two-operands">XCHG: swap two operands</a></li><li><a href="#lea-load-an-address">LEA: load an address</a></li><li><a href="#three-ways-to-clear-a-register">Three ways to clear a register</a></li></ol></nav>
+
+<h2 id="mov-copy-data">MOV: copy data</h2>
+<div class="syntax"><code>MOV destination, source      ; destination = source</code></div>
+<p>MOV <b>copies</b> the source into the destination; the source is not changed. Both operands <b>must be the same size</b>.</p>
+<div class="codebox"><div class="code-h"><span>Examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 1234H     ; AH = 12H, AL = 34H
+MOV BL, AL        ; 8-bit to 8-bit
+MOV CX, [BX]      ; word from memory at DS:BX
+MOV NUM1, AL      ; register to memory</code></pre></div>
+
+<h2 id="rules-valid-or-invalid">Rules (valid or invalid?)</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Valid?</th><th>Rule</th></tr><tr><td><code>MOV AX, 1234H</code></td><td>Valid</td><td>immediate to register</td></tr><tr><td><code>MOV 1234H, AX</code></td><td>Invalid</td><td>destination cannot be an immediate value</td></tr><tr><td><code>MOV AL, BL</code></td><td>Valid</td><td>same size (8-bit)</td></tr><tr><td><code>MOV AL, BX</code></td><td>Invalid</td><td>size mismatch (8-bit ← 16-bit)</td></tr><tr><td><code>MOV CX, AL</code></td><td>Invalid</td><td>size mismatch</td></tr><tr><td><code>MOV [BX], [SI]</code></td><td>Invalid</td><td>memory to memory is not allowed</td></tr><tr><td><code>MOV DS, 437AH</code></td><td>Invalid</td><td>a segment register cannot take an immediate</td></tr><tr><td><code>MOV DS, AX</code></td><td>Valid</td><td>segment register from a general register</td></tr><tr><td><code>MOV CS, AX</code></td><td>Invalid</td><td>CS cannot be a destination</td></tr><tr><td><code>MOV ES, DS</code></td><td>Invalid</td><td>segment to segment is not allowed</td></tr><tr><td><code>MOV CL, [BX]</code></td><td>Valid</td><td>byte from memory</td></tr><tr><td><code>MOV 43H[SI], DH</code></td><td>Valid</td><td>register to memory, indexed</td></tr><tr><td><code>MOV CS:[BX], DL</code></td><td>Valid</td><td>segment override: memory in the code segment</td></tr></table></div>
+<div class="callout key"><b>Key idea:</b> Five MOV rules: same size; no memory-to-memory; no immediate into a segment register; no segment-to-segment; CS and IP are never destinations.</div>
+
+<h2 id="xchg-swap-two-operands">XCHG: swap two operands</h2>
+<div class="syntax"><code>XCHG CX, DX      ; CX and DX exchange their values</code></div>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Valid?</th><th>Why</th></tr><tr><td><code>XCHG AX, BX</code></td><td>Valid</td><td>register ↔ register</td></tr><tr><td><code>XCHG AX, [BX]</code></td><td>Valid</td><td>register ↔ memory</td></tr><tr><td><code>XCHG [AX], [BX]</code></td><td>Invalid</td><td>memory ↔ memory not allowed (and [AX] is not a valid address)</td></tr><tr><td><code>XCHG AX, 1234H</code></td><td>Invalid</td><td>cannot exchange with an immediate</td></tr><tr><td><code>XCHG [A], BX</code></td><td>Valid only if A is a word</td><td>the sizes must match</td></tr></table></div>
+
+<h2 id="lea-load-an-address">LEA: load an address</h2>
+<p><code>LEA DX, MSG</code> puts the <b>offset address</b> of MSG into DX (used with 09H and with string instructions).
+<code>MOV DX, MSG</code> would load the <b>contents</b> instead.</p>
+
+<h2 id="three-ways-to-clear-a-register">Three ways to clear a register</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Size</th><th>Notes</th></tr><tr><td><code>MOV AX, 0</code></td><td>3 bytes</td><td>flags not changed</td></tr><tr><td><code>XOR AX, AX</code></td><td>2 bytes</td><td>any bit XOR itself = 0; sets ZF = 1</td></tr><tr><td><code>SUB AX, AX</code></td><td>2 bytes</td><td>x − x = 0; sets ZF = 1</td></tr></table></div>
+<div class="callout tip"><b>Exam tip:</b> Why is XOR AX,AX preferred? It does the job in fewer bytes (2 instead of 3) and runs fast, so it saves memory. Asked in 2018 and TT1.</div>
+<section class="example" id="p19"><h3>Data transfer instructions in one program <span class="tag">Class / EMU8086 lec_10</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    NUM DW 1234H
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV AX, NUM        ; MOV: AX = 1234H
+    MOV BX, 5678H
+    XCHG AX, BX        ; XCHG: AX = 5678H, BX = 1234H
+    PUSH AX            ; PUSH: 5678H onto the stack
+    POP CX             ; POP:  CX = 5678H
+    IN AL, 60H         ; IN: read a byte from port 60H
+
+    MOV AX, 0          ; three ways to clear
+    XOR BX, BX
+    SUB CX, CX
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B["AX = NUM, BX = 5678H"]
+B --> C["XCHG AX, BX"]
+C --> D["PUSH AX, POP CX"]
+D --> E[/"IN AL, 60H"/]
+E --> F["Clear AX, BX, CX"]
+F --> G(["Exit"])
+</pre></figure></div></div></section>
+
+<div class="navbtns"><a href="strings-display.html">❮ Previous</a><span></span><a href="arithmetic.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

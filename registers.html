@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registers and Flags | 8086 Assembly Tutorial</title>
+<meta name="description" content="The 8086 registers, segments, physical address and the FLAGS register.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html" class="active">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Registers and Flags</h1><p class="lead">The 8086 registers, segments, physical address and the FLAGS register.</p>
+<div class="navbtns"><a href="memory.html">❮ Previous</a><span></span><a href="addressing.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#the-register-set">The register set</a></li><li><a href="#segment-registers">Segment registers</a></li><li><a href="#physical-address">Physical address</a></li><li><a href="#ax-ah-al-in-practice">AX = AH + AL in practice</a></li><li><a href="#the-flags-register">The FLAGS register</a></li></ol></nav>
+
+<h2 id="the-register-set">The register set</h2>
+<figure class="diagram"><svg viewBox="0 0 680 476" style="max-width:884px;margin:0 auto" role="img" aria-label="The 14 registers of the 8086" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><text x="20" y="28" font-size="14" text-anchor="start" class="d-t" font-weight="700">General-purpose registers (16-bit, each splits into two 8-bit halves)</text><rect x="20" y="45" width="54" height="36" rx="6" class="d-acc"/><text x="47.0" y="68.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">AX</text><rect x="84" y="45" width="90" height="36" rx="6" class="d-box"/><text x="129.0" y="67.55" font-size="13" text-anchor="middle" class="d-t">AH  (8-bit)</text><rect x="178" y="45" width="90" height="36" rx="6" class="d-box"/><text x="223.0" y="67.55" font-size="13" text-anchor="middle" class="d-t">AL  (8-bit)</text><text x="282" y="68" font-size="12.5" text-anchor="start" class="d-muted">Accumulator: MUL, DIV, I/O, INT 21h</text><rect x="20" y="91" width="54" height="36" rx="6" class="d-acc"/><text x="47.0" y="114.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">BX</text><rect x="84" y="91" width="90" height="36" rx="6" class="d-box"/><text x="129.0" y="113.55" font-size="13" text-anchor="middle" class="d-t">BH  (8-bit)</text><rect x="178" y="91" width="90" height="36" rx="6" class="d-box"/><text x="223.0" y="113.55" font-size="13" text-anchor="middle" class="d-t">BL  (8-bit)</text><text x="282" y="114" font-size="12.5" text-anchor="start" class="d-muted">Base: holds addresses, e.g. [BX]</text><rect x="20" y="137" width="54" height="36" rx="6" class="d-acc"/><text x="47.0" y="160.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">CX</text><rect x="84" y="137" width="90" height="36" rx="6" class="d-box"/><text x="129.0" y="159.55" font-size="13" text-anchor="middle" class="d-t">CH  (8-bit)</text><rect x="178" y="137" width="90" height="36" rx="6" class="d-box"/><text x="223.0" y="159.55" font-size="13" text-anchor="middle" class="d-t">CL  (8-bit)</text><text x="282" y="160" font-size="12.5" text-anchor="start" class="d-muted">Count: LOOP, REP, shift count (CL)</text><rect x="20" y="183" width="54" height="36" rx="6" class="d-acc"/><text x="47.0" y="206.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">DX</text><rect x="84" y="183" width="90" height="36" rx="6" class="d-box"/><text x="129.0" y="205.55" font-size="13" text-anchor="middle" class="d-t">DH  (8-bit)</text><rect x="178" y="183" width="90" height="36" rx="6" class="d-box"/><text x="223.0" y="205.55" font-size="13" text-anchor="middle" class="d-t">DL  (8-bit)</text><text x="282" y="206" font-size="12.5" text-anchor="start" class="d-muted">Data: high word of MUL/DIV, I/O port, DL for 02h</text><text x="20" y="250" font-size="14" text-anchor="start" class="d-t" font-weight="700">Pointer / index registers</text><rect x="20" y="262" width="54" height="34" rx="6" class="d-acc2"/><text x="47.0" y="283.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">SP</text><text x="84" y="284" font-size="12.5" text-anchor="start" class="d-muted">Stack Pointer: top of stack</text><rect x="350" y="262" width="54" height="34" rx="6" class="d-acc2"/><text x="377.0" y="283.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">BP</text><text x="414" y="284" font-size="12.5" text-anchor="start" class="d-muted">Base Pointer: data in stack</text><rect x="20" y="306" width="54" height="34" rx="6" class="d-acc2"/><text x="47.0" y="327.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">SI</text><text x="84" y="328" font-size="12.5" text-anchor="start" class="d-muted">Source Index: string source</text><rect x="350" y="306" width="54" height="34" rx="6" class="d-acc2"/><text x="377.0" y="327.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">DI</text><text x="414" y="328" font-size="12.5" text-anchor="start" class="d-muted">Destination Index: string dest.</text><text x="20" y="370" font-size="14" text-anchor="start" class="d-t" font-weight="700">Segment registers + IP + FLAGS</text><rect x="20" y="382" width="64" height="34" rx="6" class="d-acc3"/><text x="52.0" y="403.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">CS</text><text x="92" y="404" font-size="12.5" text-anchor="start" class="d-muted">Code segment</text><rect x="240" y="382" width="64" height="34" rx="6" class="d-acc3"/><text x="272.0" y="403.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">DS</text><text x="312" y="404" font-size="12.5" text-anchor="start" class="d-muted">Data segment</text><rect x="460" y="382" width="64" height="34" rx="6" class="d-acc3"/><text x="492.0" y="403.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">SS</text><text x="532" y="404" font-size="12.5" text-anchor="start" class="d-muted">Stack segment</text><rect x="20" y="426" width="64" height="34" rx="6" class="d-acc3"/><text x="52.0" y="447.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">ES</text><text x="92" y="448" font-size="12.5" text-anchor="start" class="d-muted">Extra segment</text><rect x="240" y="426" width="64" height="34" rx="6" class="d-acc3"/><text x="272.0" y="447.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">IP</text><text x="312" y="448" font-size="12.5" text-anchor="start" class="d-muted">Next instruction offset</text><rect x="460" y="426" width="64" height="34" rx="6" class="d-acc3"/><text x="492.0" y="447.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">FLAGS</text><text x="532" y="448" font-size="12.5" text-anchor="start" class="d-muted">Status + control</text></svg><figcaption>The 14 registers of the 8086</figcaption></figure>
+<p>AX, BX, CX and DX can be used as 16-bit registers or split into 8-bit halves: <code>MOV AX,1234H</code> puts
+<b>12H in AH</b> and <b>34H in AL</b>.</p>
+<div class="tbl"><table class=""><tr><th>Register</th><th>Name</th><th>Special use</th></tr><tr><td>AX</td><td>Accumulator</td><td>MUL/DIV, IN/OUT, AH selects INT 21H service, AL gets input</td></tr><tr><td>BX</td><td>Base</td><td>Holds a memory address: [BX], [BX+SI]</td></tr><tr><td>CX</td><td>Count</td><td>LOOP and REP counter; CL holds a shift/rotate count</td></tr><tr><td>DX</td><td>Data</td><td>High word of MUL/DIV, I/O port address, DL for display, DX for string address</td></tr><tr><td>SP</td><td>Stack Pointer</td><td>Offset of the top of stack (in SS)</td></tr><tr><td>BP</td><td>Base Pointer</td><td>Access data inside the stack</td></tr><tr><td>SI</td><td>Source Index</td><td>Source of string instructions (DS:SI)</td></tr><tr><td>DI</td><td>Destination Index</td><td>Destination of string instructions (ES:DI)</td></tr><tr><td>IP</td><td>Instruction Pointer</td><td>Offset of the next instruction (in CS)</td></tr></table></div>
+
+<h2 id="segment-registers">Segment registers</h2>
+<p>The 8086 has four 16-bit segment registers. Each holds the <b>starting address</b> of a 64 KB memory segment, and each is
+paired with a default offset register.</p>
+<figure class="diagram"><svg viewBox="0 0 560 190" style="max-width:728px;margin:0 auto" role="img" aria-label="Each segment register is paired with its default offset register" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="10" width="60" height="36" rx="6" class="d-acc2"/><text x="50.0" y="32.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CS</text><rect x="90" y="10" width="170" height="36" rx="6" class="d-box"/><text x="175.0" y="32.55" font-size="13" text-anchor="middle" class="d-t">Code segment</text><text x="275" y="33" font-size="12.5" text-anchor="start" class="d-muted">default offset: IP</text><rect x="20" y="54" width="60" height="36" rx="6" class="d-acc2"/><text x="50.0" y="76.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">DS</text><rect x="90" y="54" width="170" height="36" rx="6" class="d-box"/><text x="175.0" y="76.55" font-size="13" text-anchor="middle" class="d-t">Data segment</text><text x="275" y="77" font-size="12.5" text-anchor="start" class="d-muted">default offset: BX, SI, DI, direct</text><rect x="20" y="98" width="60" height="36" rx="6" class="d-acc2"/><text x="50.0" y="120.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">SS</text><rect x="90" y="98" width="170" height="36" rx="6" class="d-box"/><text x="175.0" y="120.55" font-size="13" text-anchor="middle" class="d-t">Stack segment</text><text x="275" y="121" font-size="12.5" text-anchor="start" class="d-muted">default offset: SP, BP</text><rect x="20" y="142" width="60" height="36" rx="6" class="d-acc2"/><text x="50.0" y="164.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">ES</text><rect x="90" y="142" width="170" height="36" rx="6" class="d-box"/><text x="175.0" y="164.55" font-size="13" text-anchor="middle" class="d-t">Extra segment</text><text x="275" y="165" font-size="12.5" text-anchor="start" class="d-muted">default offset: DI (string dest.)</text></svg><figcaption>Each segment register is paired with its default offset register</figcaption></figure>
+
+<h2 id="physical-address">Physical address</h2>
+<p>Registers are 16-bit, but the address bus is 20-bit. The 8086 builds a 20-bit physical address by shifting the segment left by
+4 bits (× 10H) and adding the 16-bit offset. This lets it reach <b>1 MB</b> of memory.</p>
+<div class="syntax"><code>Physical address = Segment × 10H + Offset</code></div>
+<figure class="diagram"><svg viewBox="0 0 785 125" style="max-width:1020px;margin:0 auto" role="img" aria-label="Physical address = Segment × 10H + Offset (1 MB address space)" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="30" width="160" height="50" rx="6" class="d-acc2"/><text x="100.0" y="51.75" font-size="13" text-anchor="middle" class="d-t">Segment</text><text x="100.0" y="67.35" font-size="13" text-anchor="middle" class="d-t">(e.g. DS = 3050H)</text><text x="205" y="62" font-size="15" text-anchor="middle" class="d-t" font-weight="700">× 10H</text><rect x="235" y="30" width="150" height="50" rx="6" class="d-acc2"/><text x="310.0" y="51.75" font-size="13" text-anchor="middle" class="d-t">30500H</text><text x="310.0" y="67.35" font-size="13" text-anchor="middle" class="d-t">(shift left 4 bits)</text><text x="410" y="62" font-size="20" text-anchor="middle" class="d-t" font-weight="700">+</text><rect x="430" y="30" width="150" height="50" rx="6" class="d-acc3"/><text x="505.0" y="51.75" font-size="13" text-anchor="middle" class="d-t">Offset (EA)</text><text x="505.0" y="67.35" font-size="13" text-anchor="middle" class="d-t">003AH</text><text x="605" y="62" font-size="20" text-anchor="middle" class="d-t" font-weight="700">=</text><rect x="625" y="30" width="140" height="50" rx="6" class="d-acc"/><text x="695.0" y="51.625" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">3053AH</text><text x="695.0" y="67.825" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">20-bit address</text><text x="392" y="112" font-size="12.5" text-anchor="middle" class="d-muted">EA for MOV DX,[BX+SI+0AH] with BX=0020H, SI=0010H:  0020H + 0010H + 000AH = 003AH</text></svg><figcaption>Physical address = Segment × 10H + Offset (1 MB address space)</figcaption></figure>
+<div class="codebox"><div class="code-h"><span>Worked example (class note)</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>Q: DS = 3050H, BX = 0020H, SI = 0010H. Find the physical address of MOV DX,[BX+SI+0AH].
+EA  = BX + SI + 0AH = 0020H + 0010H + 000AH = 003AH
+PA  = DS × 10H + EA = 30500H + 003AH = 3053AH</code></pre></div>
+<div class="codebox"><div class="code-h"><span>More examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>Q: CS = 89ABH, IP = F0A1H. Physical address of the next instruction?
+PA = 89AB0H + F0A1H = 98B51H
+
+Q: SS = 3000H, SP = 8437H. Physical address of the top of stack?
+PA = 30000H + 8437H = 38437H</code></pre></div>
+
+
+<h2 id="ax-ah-al-in-practice">AX = AH + AL in practice</h2>
+<p>Writing to a half changes only that half; the other half keeps its value.</p>
+<section class="example" id="p67"><h3>What are BH, BL and BX at the end? <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV BX, 5678H     ; BH = 56H, BL = 78H
+MOV BL, 22H       ; BL = 22H, BH unchanged -&gt; BX = 5622H
+MOV BH, 0AAH      ; BH = AAH                -&gt; BX = AA22H</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["BX = 5678H<br/>BH = 56H, BL = 78H"] --> C1["BL = 22H<br/>BX = 5622H"] --> D1(["BH = AAH<br/>BX = AA22H"])
+</pre></figure></div></div><div class="explain"><p>Answer: <b>BH = AAH, BL = 22H, BX = AA22H</b>. Note the leading 0 in <code>0AAH</code>: a hex number must start with a digit.</p></div></section>
+
+<h2 id="the-flags-register">The FLAGS register</h2>
+<figure class="diagram"><svg viewBox="0 0 740 160" style="max-width:962px;margin:0 auto" role="img" aria-label="8086 FLAGS register (16-bit): 6 status flags + 3 control flags" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="41" y="30" font-size="11.5" text-anchor="middle" class="d-muted">15</text><rect x="64" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="85" y="30" font-size="11.5" text-anchor="middle" class="d-muted">14</text><rect x="108" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="129" y="30" font-size="11.5" text-anchor="middle" class="d-muted">13</text><rect x="152" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="173" y="30" font-size="11.5" text-anchor="middle" class="d-muted">12</text><rect x="196" y="40" width="42" height="44" rx="6" class="d-acc"/><text x="217.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">OF</text><text x="217" y="30" font-size="11.5" text-anchor="middle" class="d-muted">11</text><rect x="240" y="40" width="42" height="44" rx="6" class="d-acc2"/><text x="261.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">DF</text><text x="261" y="30" font-size="11.5" text-anchor="middle" class="d-muted">10</text><rect x="284" y="40" width="42" height="44" rx="6" class="d-acc2"/><text x="305.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">IF</text><text x="305" y="30" font-size="11.5" text-anchor="middle" class="d-muted">9</text><rect x="328" y="40" width="42" height="44" rx="6" class="d-acc2"/><text x="349.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">TF</text><text x="349" y="30" font-size="11.5" text-anchor="middle" class="d-muted">8</text><rect x="372" y="40" width="42" height="44" rx="6" class="d-acc"/><text x="393.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">SF</text><text x="393" y="30" font-size="11.5" text-anchor="middle" class="d-muted">7</text><rect x="416" y="40" width="42" height="44" rx="6" class="d-acc"/><text x="437.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">ZF</text><text x="437" y="30" font-size="11.5" text-anchor="middle" class="d-muted">6</text><rect x="460" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="481" y="30" font-size="11.5" text-anchor="middle" class="d-muted">5</text><rect x="504" y="40" width="42" height="44" rx="6" class="d-acc"/><text x="525.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">AF</text><text x="525" y="30" font-size="11.5" text-anchor="middle" class="d-muted">4</text><rect x="548" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="569" y="30" font-size="11.5" text-anchor="middle" class="d-muted">3</text><rect x="592" y="40" width="42" height="44" rx="6" class="d-acc"/><text x="613.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">PF</text><text x="613" y="30" font-size="11.5" text-anchor="middle" class="d-muted">2</text><rect x="636" y="40" width="42" height="44" rx="6" class="d-empty"/><text x="657" y="30" font-size="11.5" text-anchor="middle" class="d-muted">1</text><rect x="680" y="40" width="42" height="44" rx="6" class="d-acc"/><text x="701.0" y="66.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">CF</text><text x="701" y="30" font-size="11.5" text-anchor="middle" class="d-muted">0</text><rect x="20" y="110" width="330" height="34" rx="6" class="d-acc"/><text x="185.0" y="131.375" font-size="12.5" text-anchor="middle" class="d-t">Status flags: CF PF AF ZF SF OF (result of an operation)</text><rect x="380" y="110" width="340" height="34" rx="6" class="d-acc2"/><text x="550.0" y="131.375" font-size="12.5" text-anchor="middle" class="d-t">Control flags: TF IF DF (control the processor)</text></svg><figcaption>8086 FLAGS register (16-bit): 6 status flags + 3 control flags</figcaption></figure>
+<div class="tbl"><table class=""><tr><th>Flag</th><th>Bit</th><th>Set to 1 when…</th></tr><tr><td>CF Carry</td><td>0</td><td>an addition carries out of the MSB, or a subtraction needs a borrow (unsigned overflow)</td></tr><tr><td>PF Parity</td><td>2</td><td>the low byte of the result has an even number of 1 bits</td></tr><tr><td>AF Auxiliary carry</td><td>4</td><td>there is a carry/borrow between bit 3 and bit 4 (used for BCD)</td></tr><tr><td>ZF Zero</td><td>6</td><td>the result is zero</td></tr><tr><td>SF Sign</td><td>7</td><td>the MSB of the result is 1 (negative in signed form)</td></tr><tr><td>OF Overflow</td><td>11</td><td>the signed result is too large or too small (signed overflow)</td></tr><tr><td>TF Trap</td><td>8</td><td>control: single-step mode, an interrupt after every instruction</td></tr><tr><td>IF Interrupt</td><td>9</td><td>control: maskable interrupts (INTR) are enabled</td></tr><tr><td>DF Direction</td><td>10</td><td>control: string instructions move SI/DI backward (STD) instead of forward (CLD)</td></tr></table></div>
+<h3>Example: flags after adding 7FH and 01H</h3>
+<div class="codebox"><div class="code-h"><span>Worked example</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>  7FH = 0111 1111
++ 01H = 0000 0001
+  -----------------
+  80H = 1000 0000
+CF = 0  (no carry out of bit 7)
+ZF = 0  (result is not zero)
+SF = 1  (MSB of result is 1)
+OF = 1  (two positives gave a "negative": signed overflow)
+PF = 0  (80H has one 1-bit: odd)
+AF = 1  (carry from bit 3 into bit 4)</code></pre></div>
+<div class="demo" data-demo="flags"></div>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Effect on flags</th></tr><tr><td><code>CLC</code></td><td>Clear carry: CF = 0</td></tr><tr><td><code>STC</code></td><td>Set carry: CF = 1</td></tr><tr><td><code>CMC</code></td><td>Complement carry: CF = NOT CF</td></tr><tr><td><code>CLD / STD</code></td><td>DF = 0 / DF = 1</td></tr><tr><td><code>CLI / STI</code></td><td>IF = 0 / IF = 1</td></tr></table></div>
+<div class="callout note"><b>Note:</b> There is no instruction to set or clear TF directly. See the trap-flag program on the <a href='logic.html#set-and-reset-the-trap-flag'>Logic page</a>.</div>
+
+<div class="navbtns"><a href="memory.html">❮ Previous</a><span></span><a href="addressing.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

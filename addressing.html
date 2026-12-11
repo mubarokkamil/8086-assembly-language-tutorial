@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addressing Modes | 8086 Assembly Tutorial</title>
+<meta name="description" content="Where the operand lives: the 8086 addressing modes with examples.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html" class="active">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Addressing Modes</h1><p class="lead">Where the operand lives: the 8086 addressing modes with examples.</p>
+<div class="navbtns"><a href="registers.html">❮ Previous</a><span></span><a href="io.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#what-is-an-addressing-mode">What is an addressing mode?</a></li><li><a href="#the-addressing-modes-of-the-8086">The addressing modes of the 8086</a></li><li><a href="#identify-the-addressing-mode-past-question">Identify the addressing mode (past question)</a></li><li><a href="#effective-address-and-physical-address">Effective address and physical address</a></li></ol></nav>
+
+<h2 id="what-is-an-addressing-mode">What is an addressing mode?</h2>
+<p>An addressing mode tells the processor <b>where the operand (the data) is located</b>: in the instruction itself, in a register,
+in memory, or at an I/O port.</p>
+
+<h2 id="the-addressing-modes-of-the-8086">The addressing modes of the 8086</h2>
+<div class="tbl"><table class=""><tr><th>#</th><th>Mode</th><th>Example</th><th>Where the data is</th></tr><tr><td>1</td><td>Register</td><td><code>MOV AX, BX</code></td><td>in a register</td></tr><tr><td>2</td><td>Immediate</td><td><code>MOV AX, 1234H</code></td><td>inside the instruction</td></tr><tr><td>3</td><td>Direct</td><td><code>MOV AX, [1234H]</code></td><td>in memory at the given offset</td></tr><tr><td>4</td><td>Register indirect</td><td><code>MOV AX, [BX]</code></td><td>in memory at the address held in BX, SI or DI</td></tr><tr><td>5</td><td>Based</td><td><code>MOV AX, [BX+10H]</code></td><td>memory at BX or BP + displacement</td></tr><tr><td>6</td><td>Indexed</td><td><code>MOV AX, [SI+10H]</code></td><td>memory at SI or DI + displacement</td></tr><tr><td>7</td><td>Based indexed</td><td><code>MOV AX, [BX+SI]</code></td><td>memory at base + index</td></tr><tr><td>8</td><td>Based indexed with displacement</td><td><code>MOV AX, [BX+SI+04H]</code></td><td>memory at base + index + displacement</td></tr><tr><td>9</td><td>String</td><td><code>MOVSB</code></td><td>DS:SI and ES:DI used automatically</td></tr><tr><td>10</td><td>Direct I/O port</td><td><code>IN AL, 80H</code></td><td>port number in the instruction (0–FFH)</td></tr><tr><td>11</td><td>Indirect I/O port</td><td><code>IN AL, DX</code></td><td>port number in DX (0–FFFFH)</td></tr><tr><td>12</td><td>Relative</td><td><code>JZ NEXT</code></td><td>target = IP + displacement</td></tr><tr><td>13</td><td>Implied</td><td><code>CLC</code></td><td>operand is implied (here CF)</td></tr></table></div>
+<section class="example" id="p4"><h3>Demonstrating the addressing modes <span class="tag">Class / Assignment 1</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    VAR  DW 1234H
+    ARR  DB 10H, 20H, 30H, 40H
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV ES, AX
+
+    MOV AX, 5678H        ; immediate
+    MOV BX, AX           ; register
+    MOV CX, VAR          ; direct
+    LEA BX, ARR
+    MOV AL, [BX]         ; register indirect -&gt; 10H
+    MOV AL, [BX+2]       ; based             -&gt; 30H
+    MOV SI, 1
+    MOV AL, [SI+ARR]     ; indexed           -&gt; 20H
+    MOV AL, [BX+SI]      ; based indexed     -&gt; 20H
+    MOV AL, [BX+SI+2]    ; based indexed + displacement -&gt; 40H
+    CLC                  ; implied
+    JNC SKIP             ; relative
+SKIP:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B["Init DS, ES"]
+B --> C["Immediate, register, direct moves"]
+C --> D["BX = address of ARR"]
+D --> E["Read ARR elements with<br/>[BX], [BX+2], [SI+ARR],<br/>[BX+SI], [BX+SI+2]"]
+E --> F["CLC (implied), JNC (relative)"]
+F --> G(["Exit"])
+</pre></figure></div></div></section>
+
+<h2 id="identify-the-addressing-mode-past-question">Identify the addressing mode (past question)</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Addressing mode</th></tr><tr><td><code>MOV CL, 34H</code></td><td>Immediate</td></tr><tr><td><code>MOV BX, [1472H]</code></td><td>Direct</td></tr><tr><td><code>MOV DS, AX</code></td><td>Register</td></tr><tr><td><code>MOV AX, [SI+BX+04]</code></td><td>Based indexed with displacement</td></tr><tr><td><code>ADD AX, [BX]</code></td><td>Register indirect</td></tr><tr><td><code>SUB CX, -2[BX]</code></td><td>Based (BX with displacement −2)</td></tr><tr><td><code>JZ 0AH</code></td><td>Relative</td></tr><tr><td><code>CLC</code></td><td>Implied</td></tr></table></div>
+<div class="callout tip"><b>Exam tip:</b> Asked in 2018 and 2022. Write the mode name and, if there is room, where the data is.</div>
+
+<h2 id="effective-address-and-physical-address">Effective address and physical address</h2>
+<p>The offset worked out by the addressing mode is the <b>effective address (EA)</b>. The 8086 adds it to the segment:</p>
+<div class="syntax"><code>PA = DS × 10H + EA      (SS × 10H when BP is used)</code></div>
+<div class="codebox"><div class="code-h"><span>Example</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>DS = 3050H, BX = 0020H, SI = 0010H, instruction MOV DX,[BX+SI+0AH]
+EA = 0020H + 0010H + 0AH = 003AH
+PA = 3050H × 10H + 003AH = 30500H + 003AH = 3053AH</code></pre></div>
+
+<div class="navbtns"><a href="registers.html">❮ Previous</a><span></span><a href="io.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Instructions and TEST | 8086 Assembly Tutorial</title>
+<meta name="description" content="AND, OR, XOR, NOT and TEST: clearing, setting, flipping and testing bits.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html" class="active">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Logic Instructions and TEST</h1><p class="lead">AND, OR, XOR, NOT and TEST: clearing, setting, flipping and testing bits.</p>
+<div class="navbtns"><a href="procedures.html">❮ Previous</a><span></span><a href="shift-rotate.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#the-logic-instructions">The logic instructions</a></li><li><a href="#test-vs-cmp">TEST vs CMP</a></li><li><a href="#bit-numbers-and-testing-a-single-bit">Bit numbers and testing a single bit</a></li><li><a href="#how-cmp-test-and-a-jump-work-together">How CMP / TEST and a jump work together</a></li><li><a href="#even-or-odd">Even or odd</a></li><li><a href="#set-and-reset-the-trap-flag">Set and reset the trap flag</a></li></ol></nav>
+
+<h2 id="the-logic-instructions">The logic instructions</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Operation</th><th>Typical use</th></tr><tr><td><code>AND dst, src</code></td><td>bitwise AND</td><td><b>clear</b> bits (mask with 0)</td></tr><tr><td><code>OR dst, src</code></td><td>bitwise OR</td><td><b>set</b> bits (mask with 1)</td></tr><tr><td><code>XOR dst, src</code></td><td>bitwise exclusive OR</td><td><b>complement</b> selected bits; XOR AX,AX clears AX</td></tr><tr><td><code>NOT dst</code></td><td>invert every bit (one's complement)</td><td>flip all bits</td></tr><tr><td><code>TEST dst, src</code></td><td>AND, but only the flags change</td><td>check bits without changing them</td></tr></table></div>
+<div class="tbl"><table class=""><tr><th>Want to…</th><th>Use</th><th>Example</th></tr><tr><td>clear bits</td><td>AND with 0 in those bits</td><td><code>AND AL, 0FEH  ; clear bit 0</code></td></tr><tr><td>set bits</td><td>OR with 1 in those bits</td><td><code>OR AL, 81H   ; set bits 7 and 0</code></td></tr><tr><td>complement bits</td><td>XOR with 1 in those bits</td><td><code>XOR DX, 8000H ; flip the MSB of DX</code></td></tr><tr><td>test a bit</td><td>TEST with 1 in that bit</td><td><code>TEST AL, 01H  ; ZF = 1 if bit 0 is 0</code></td></tr></table></div>
+<div class="callout note"><b>Note:</b> AND, OR, XOR and TEST always clear CF and OF, and set ZF, SF and PF from the result.</div>
+
+<h2 id="test-vs-cmp">TEST vs CMP</h2>
+<p><code>CMP</code> performs a <b>subtraction</b>; <code>TEST</code> performs a <b>bitwise AND</b>. Neither stores the result: only the flags change.</p>
+<div class="tbl"><table class=""><tr><th>After TEST</th><th>Flag</th></tr><tr><td>AND result = 0</td><td>ZF = 1 (else ZF = 0)</td></tr><tr><td>MSB of AND result = 1</td><td>SF = 1</td></tr></table></div>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Checks</th></tr><tr><td><code>TEST AL, 01H</code></td><td>bit 0</td></tr><tr><td><code>TEST AL, 02H</code></td><td>bit 1</td></tr><tr><td><code>TEST AL, 04H</code></td><td>bit 2</td></tr><tr><td><code>TEST AL, 08H</code></td><td>bit 3</td></tr><tr><td><code>TEST AX, AX</code></td><td>whether AX is zero (ZF = 1 if AX = 0)</td></tr></table></div>
+
+
+<h2 id="bit-numbers-and-testing-a-single-bit">Bit numbers and testing a single bit</h2>
+<p>Bits are numbered from the right, starting at 0. Bit <i>n</i> has the value 2<sup>n</sup>, so the mask for bit <i>n</i> is that value.</p>
+<div class="tbl"><table class=""><tr><th>Bit</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr><tr><td>Value</td><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr><tr><td>Mask (hex)</td><td>80H</td><td>40H</td><td>20H</td><td>10H</td><td>08H</td><td>04H</td><td>02H</td><td>01H</td></tr></table></div>
+<div class="codebox"><div class="code-h"><span>Examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>TEST AL, 08H        ; check bit 3 only
+JNZ  BIT3_ACTIVE    ; jump if bit 3 = 1
+
+TEST AX, AX         ; AX AND AX = AX
+JZ   IS_ZERO        ; ZF = 1 exactly when AX = 0</code></pre></div>
+<p>A number is <b>odd</b> when bit 0 is 1 and <b>even</b> when bit 0 is 0, because every other bit has an even value
+(2, 4, 8, …). Example: 6 = 0110b (even), 7 = 0111b (odd).</p>
+<div class="callout warn"><b>Watch out:</b> <code>TEST [2000H], [2000H]</code> is invalid: like CMP, TEST cannot compare memory with memory.</div>
+
+<h2 id="how-cmp-test-and-a-jump-work-together">How CMP / TEST and a jump work together</h2>
+<figure class="flow"><figcaption>Decision process</figcaption><pre class="mermaid">
+flowchart TD
+A1["CMP AX, BX (subtract)<br/>or TEST AX, BX (AND)"] --> B1["Flags are updated<br/>(result is thrown away)"]
+B1 --> C1["Jxx checks the flags it needs"] --> D1{"condition true?"}
+D1 -->|Yes| E1["Jump to the label"]
+D1 -->|No| F1["Continue with the next line"]
+</pre></figure>
+
+<h2 id="even-or-odd">Even or odd</h2>
+<p>An even number has <b>bit 0 = 0</b>, an odd number has <b>bit 0 = 1</b>. So <code>TEST AL, 01H</code> decides it:
+result 0 → even (ZF = 1), result 1 → odd.</p>
+<section class="example" id="p49"><h3>Check whether NUM is even or odd <span class="tag">Class / Assignment 1</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    NUM  DB 100
+    MSG1 DB 'Even$'
+    MSG2 DB 'Odd$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AL, NUM
+    TEST AL, 01H        ; check bit 0
+    JZ  EVEN            ; bit 0 = 0 -&gt; even
+ODD:
+    LEA DX, MSG2
+    JMP DISPLAY
+EVEN:
+    LEA DX, MSG1
+DISPLAY:
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Even</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AL = NUM"] --> C1{"TEST AL, 01H<br/>bit 0 = 0?"}
+C1 -->|Yes| E1["DX = 'Even'"] --> P1[/"Print DX"/]
+C1 -->|No| O1["DX = 'Odd'"] --> P1
+P1 --> X1(["Exit"])
+</pre></figure></div></div></section>
+
+<h2 id="set-and-reset-the-trap-flag">Set and reset the trap flag</h2>
+<p>TF (bit 8 of FLAGS) puts the 8086 in <b>single-step mode</b>: after every instruction a type-1 interrupt occurs, which
+debuggers use to step through programs. There is no instruction like STC for TF, so FLAGS is copied through the stack into AX,
+changed with OR/AND, and copied back.</p>
+<section class="example" id="p50"><h3>Set TF = 1, then reset TF = 0 <span class="tag">2020</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; ---- set TF ----
+PUSHF               ; FLAGS -&gt; stack
+POP AX              ; AX = FLAGS
+OR  AX, 0100H       ; bit 8 = 1
+PUSH AX
+POPF                ; FLAGS = AX  (TF = 1)
+
+; ---- reset TF ----
+PUSHF
+POP AX
+AND AX, 0FEFFH      ; bit 8 = 0, others unchanged
+PUSH AX
+POPF                ; TF = 0</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["PUSHF, POP AX<br/>(AX = FLAGS)"] --> C1["OR AX, 0100H<br/>or AND AX, 0FEFFH"] --> D1["PUSH AX, POPF"] --> E1(["TF changed"])
+</pre></figure></div></div></section>
+
+<div class="navbtns"><a href="procedures.html">❮ Previous</a><span></span><a href="shift-rotate.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8086 Assembly Tutorial | 8086 Assembly Tutorial</title>
+<meta name="description" content="Learn 8086 assembly language with diagrams, flowcharts and solved past questions.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html" class="active">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+
+
+
+
+<div class="hero"><h1>8086 Assembly Language</h1>
+<p>Learn EMU8086 assembly from zero: theory with diagrams, every program with a flowchart, and solved past exam questions.</p></div>
+<div class="navbtns"><span></span><a href="intro.html">Start learning now ❯</a></div>
+
+<h2 id="what-you-will-learn">What you will learn</h2>
+<div class="cards">
+<a class="card" href="intro.html"><b>1. Introduction</b><span>What assembly is, EMU8086, how a program runs</span></a>
+<a class="card" href="structure.html"><b>2. Program structure</b><span>.MODEL, .STACK, .DATA, .CODE, the skeleton</span></a>
+<a class="card" href="number-systems.html"><b>3. Number systems</b><span>Binary, decimal, hex and what fits where</span></a>
+<a class="card" href="names.html"><b>4. Names and numbers</b><span>Legal names, legal numbers, hex rules</span></a>
+<a class="card" href="variables.html"><b>5. Variables</b><span>DB, DW, DUP, offsets, BYTE PTR, little-endian</span></a>
+<a class="card" href="memory.html"><b>6. Memory access</b><span>Little-endian, bytes read, segment:offset</span></a>
+<a class="card" href="registers.html"><b>7. Registers and flags</b><span>AX…DX, SI, DI, SP, segments, FLAGS</span></a>
+<a class="card" href="addressing.html"><b>8. Addressing modes</b><span>12 modes, physical address</span></a>
+<a class="card" href="io.html"><b>9. Input and output</b><span>INT 21H: 01H, 02H, 07H, 09H, 4CH</span></a>
+<a class="card" href="strings-display.html"><b>10. Displaying strings</b><span>LEA, '$', CR/LF, case conversion</span></a>
+<a class="card" href="mov.html"><b>11. MOV and XCHG</b><span>Data transfer rules, clearing registers</span></a>
+<a class="card" href="arithmetic.html"><b>12. Arithmetic</b><span>ADD, ADC, SUB, SBB, INC, DEC, NEG, CMP</span></a>
+<a class="card" href="muldiv.html"><b>13. MUL and DIV</b><span>8/16-bit multiply and divide, expressions</span></a>
+<a class="card" href="stack.html"><b>14. Stack and I/O ports</b><span>PUSH, POP, LIFO, SP, IN, OUT</span></a>
+<a class="card" href="jumps.html"><b>15. Jumps</b><span>Signed, unsigned, equality jumps</span></a>
+<a class="card" href="structures.html"><b>16. if-else and while</b><span>High-level structures in assembly</span></a>
+<a class="card" href="loops.html"><b>17. LOOP</b><span>LOOP, JCXZ, counting loops</span></a>
+<a class="card" href="procedures.html"><b>18. Procedures</b><span>CALL and RET</span></a>
+<a class="card" href="logic.html"><b>19. Logic and TEST</b><span>AND, OR, XOR, NOT, TEST, bit tricks</span></a>
+<a class="card" href="shift-rotate.html"><b>20. Shift and rotate</b><span>SHL, SHR, SAR, ROL, ROR, RCL, RCR</span></a>
+<a class="card" href="string-instr.html"><b>21. String instructions</b><span>MOVSB, STOSB, LODSB, SCASB, CMPSB, REP</span></a>
+<a class="card" href="string-programs.html"><b>22. String programs</b><span>Backspace input, uppercase, search, password</span></a>
+<a class="card" href="programs.html"><b>23. Complete programs</b><span>Fibonacci, factorial, greatest, reverse…</span></a>
+<a class="card" href="past-basics.html"><b>Past questions</b><span>About 55 solved questions from 2017–2024</span></a>
+<a class="card" href="cheatsheet.html"><b>Cheat sheet</b><span>Every instruction on one page</span></a>
+</div>
+
+<h2 id="how-to-use-this-site">How to use this site</h2>
+<ul><li>Read the lessons in order with the <b>Next ❯</b> button. Each lesson starts with theory and diagrams, then worked examples.</li><li>Every program has a <b>flowchart</b> next to the code, so you can see the logic before reading the instructions.</li><li>Lessons with a <b>▶ Try it</b> box have an interactive demo: change the values and watch registers, flags or the stack change.</li><li>Copy any program with the <b>Copy</b> button, paste it into EMU8086 and press <i>emulate</i> to run it.</li><li>The <b>Past questions</b> pages group exam questions by topic. Try each one first, then open <b>Show answer</b>.</li></ul>
+<div class="callout tip"><b>Exam tip:</b> Lines marked <b>Exam tip</b> come from points stressed in class (★ marks in the notes) or from questions asked in more than one year.</div>
+
+<h2 id="a-first-taste">A first taste</h2>
+<p>This complete program reads a key from the keyboard and prints it back. You will understand every line after the first five lessons.</p>
+<section class="example" id="p1"><h3>Read a character and display it</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AH, 01H      ; read a character (it is stored in AL)
+    INT 21H
+    MOV DL, AL       ; the character to print must be in DL
+    MOV AH, 02H      ; display a character
+    INT 21H
+    MOV AH, 4CH      ; return to DOS
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>aa   (you type a, the program prints a)</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B[/"Read a key: AH = 01H, INT 21H<br/>char → AL"/]
+B --> C["DL = AL"]
+C --> D[/"Display DL: AH = 02H, INT 21H"/]
+D --> E(["End: AH = 4CH"])
+</pre></figure></div></div></section>
+
+<div class="navbtns"><span></span><span></span><a href="intro.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

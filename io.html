@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input and Output with INT 21H | 8086 Assembly Tutorial</title>
+<meta name="description" content="Reading keys and printing characters through DOS services.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html" class="active">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Input and Output with INT 21H</h1><p class="lead">Reading keys and printing characters through DOS services.</p>
+<div class="navbtns"><a href="addressing.html">❮ Previous</a><span></span><a href="strings-display.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#int-21h-asking-dos-for-a-service">INT 21H: asking DOS for a service</a></li><li><a href="#the-four-basic-patterns">The four basic patterns</a></li><li><a href="#why-ah-must-be-set-before-int-21h">Why AH must be set before INT 21H</a></li><li><a href="#carriage-return-and-line-feed">Carriage return and line feed</a></li><li><a href="#important-conversions">Important conversions</a></li><li><a href="#examples">Examples</a></li></ol></nav>
+
+<h2 id="int-21h-asking-dos-for-a-service">INT 21H: asking DOS for a service</h2>
+<p><code>INT 21H</code> calls DOS. When it runs, DOS <b>looks at AH</b> to decide what to do. So the pattern is always:
+put the function number in AH, put any data in DL or DX, then call <code>INT 21H</code>.</p>
+<figure class="diagram"><svg viewBox="0 0 690 250" style="max-width:897px;margin:0 auto" role="img" aria-label="INT 21H is a dispatcher: the value in AH chooses the service" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="90" width="140" height="60" rx="6" class="d-head"/><text x="90.0" y="125.95" font-size="17" text-anchor="middle" class="d-t" font-weight="700">INT 21H</text><text x="90" y="170" font-size="12.5" text-anchor="middle" class="d-muted">DOS checks AH</text><path d="M160,120 C200,120 200,32 240,32" class="d-arrow" fill="none" marker-end="url(#ah)"/><rect x="244" y="14" width="100" height="36" rx="6" class="d-acc"/><text x="294.0" y="36.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AH = 01H</text><rect x="350" y="14" width="320" height="36" rx="6" class="d-box"/><text x="510.0" y="36.55" font-size="13" text-anchor="middle" class="d-t">Read char with echo → AL</text><path d="M160,120 C200,120 200,78 240,78" class="d-arrow" fill="none" marker-end="url(#ah)"/><rect x="244" y="60" width="100" height="36" rx="6" class="d-acc"/><text x="294.0" y="82.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AH = 07H</text><rect x="350" y="60" width="320" height="36" rx="6" class="d-box"/><text x="510.0" y="82.55" font-size="13" text-anchor="middle" class="d-t">Read char, no echo → AL</text><path d="M160,120 C200,120 200,124 240,124" class="d-arrow" fill="none" marker-end="url(#ah)"/><rect x="244" y="106" width="100" height="36" rx="6" class="d-acc"/><text x="294.0" y="128.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AH = 02H</text><rect x="350" y="106" width="320" height="36" rx="6" class="d-box"/><text x="510.0" y="128.55" font-size="13" text-anchor="middle" class="d-t">Display char in DL</text><path d="M160,120 C200,120 200,170 240,170" class="d-arrow" fill="none" marker-end="url(#ah)"/><rect x="244" y="152" width="100" height="36" rx="6" class="d-acc"/><text x="294.0" y="174.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AH = 09H</text><rect x="350" y="152" width="320" height="36" rx="6" class="d-box"/><text x="510.0" y="174.55" font-size="13" text-anchor="middle" class="d-t">Display string at DS:DX, ends with '$'</text><path d="M160,120 C200,120 200,216 240,216" class="d-arrow" fill="none" marker-end="url(#ah)"/><rect x="244" y="198" width="100" height="36" rx="6" class="d-acc"/><text x="294.0" y="220.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">AH = 4CH</text><rect x="350" y="198" width="320" height="36" rx="6" class="d-box"/><text x="510.0" y="220.55" font-size="13" text-anchor="middle" class="d-t">Terminate program</text></svg><figcaption>INT 21H is a dispatcher: the value in AH chooses the service</figcaption></figure>
+<div class="tbl"><table class=""><tr><th>AH</th><th>Service</th><th>Input</th><th>Output</th></tr><tr><td>01H</td><td>Read a character <b>with echo</b> (it appears on screen as you type)</td><td>–</td><td>AL = ASCII code</td></tr><tr><td>07H</td><td>Read a character <b>without echo</b> (nothing appears)</td><td>–</td><td>AL = ASCII code</td></tr><tr><td>02H</td><td>Display one character</td><td>DL = character</td><td>character on screen</td></tr><tr><td>09H</td><td>Display a string ending in '$'</td><td>DS:DX = string address</td><td>string on screen</td></tr><tr><td>4CH</td><td>Terminate the program</td><td>–</td><td>returns to DOS</td></tr></table></div>
+
+<h2 id="the-four-basic-patterns">The four basic patterns</h2>
+<div class="codebox"><div class="code-h"><span>Syntax to memorise</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; 1. Display a character
+MOV AH, 02H
+MOV DL, 'A'
+INT 21H
+
+; 2. Take keyboard input (DOS stores it in AL)
+MOV AH, 01H
+INT 21H
+
+; 3. End the program
+MOV AH, 4CH
+INT 21H
+
+; 4. Display a saved character (here in BL)
+MOV AH, 02H
+MOV DL, BL
+INT 21H</code></pre></div>
+
+
+<h2 id="why-ah-must-be-set-before-int-21h">Why AH must be set before INT 21H</h2>
+<p>When <code>INT 21H</code> runs, the CPU jumps to DOS <b>immediately</b>, and DOS reads AH at that moment.</p>
+<div class="codebox"><div class="code-h"><span>Order matters</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; WRONG order
+INT 21H          ; DOS checks AH now - it holds whatever was left there
+MOV AH, 4CH      ; too late!
+
+; RIGHT order
+MOV AH, 4CH      ; choose the service first
+INT 21H          ; then call DOS</code></pre></div>
+<p>With the wrong order, AH may contain random leftover data, so DOS runs a random function. Also remember that after
+<code>MOV AX,1234H</code> followed by <code>MOV AH,4CH</code>, AX becomes <b>4C34H</b>: only the high half changed.</p>
+
+<h2 id="carriage-return-and-line-feed">Carriage return and line feed</h2>
+<p>To start a new line you need <b>two</b> characters:</p>
+<div class="tbl"><table class=""><tr><th>Code</th><th>Name</th><th>Effect</th></tr><tr><td>0DH</td><td>Carriage Return (CR)</td><td>moves the cursor to the <b>beginning</b> of the current line</td></tr><tr><td>0AH</td><td>Line Feed (LF)</td><td>moves the cursor <b>down</b> one line</td></tr><tr><td>08H</td><td>Backspace</td><td>moves the cursor one place left</td></tr></table></div>
+<p>LF alone leaves the cursor in the same column of the next line, and CR alone overwrites the same line. Together they give a
+proper new line at the left edge.</p>
+<div class="codebox"><div class="code-h"><span>New line</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AH, 02H
+MOV DL, 0DH      ; carriage return
+INT 21H
+MOV DL, 0AH      ; line feed
+INT 21H</code></pre></div>
+
+<h2 id="important-conversions">Important conversions</h2>
+<div class="tbl"><table class=""><tr><th>Conversion</th><th>Rule</th><th>Example</th></tr><tr><td>Digit value → ASCII</td><td>add 30H (or '0')</td><td><code>MOV AL,7 / ADD AL,30H  ; AL = '7'</code></td></tr><tr><td>ASCII → digit value</td><td>subtract 30H</td><td><code>SUB AL,30H  ; '7' → 7</code></td></tr><tr><td>Uppercase → lowercase</td><td>add 20H</td><td><code>'E' (45H) + 20H = 'e' (65H)</code></td></tr><tr><td>Lowercase → uppercase</td><td>subtract 20H</td><td><code>'a' (61H) − 20H = 'A' (41H)</code></td></tr></table></div>
+<div class="demo" data-demo="ascii"></div>
+
+<h2 id="examples">Examples</h2>
+<section class="example" id="p11"><h3>Display '?', read a character, display it on the next line <span class="tag">Class / Assignment 1</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AH, 02H        ; display '?'
+    MOV DL, '?'
+    INT 21H
+
+    MOV AH, 01H        ; read a character -&gt; AL
+    INT 21H
+    MOV BL, AL         ; save it (AL is changed by later calls)
+
+    MOV AH, 02H        ; new line
+    MOV DL, 0DH
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+
+    MOV DL, BL         ; display the saved character
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>?x
+x</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B[/"Display '?'"/]
+B --> C[/"Read char → AL"/]
+C --> D["BL = AL (save)"]
+D --> E[/"Print CR, LF"/]
+E --> F[/"Display BL"/]
+F --> G(["Exit"])
+</pre></figure></div></div></section>
+<div class="callout warn"><b>Watch out:</b> Always copy the input to another register first. Every INT 21H call with AH = 02H overwrites AL, so the character would be lost.</div>
+
+<section class="example" id="p12"><h3>Same program without echo (AH = 07H)</h3><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>    MOV AH, 07H        ; read, nothing is shown
+    INT 21H
+    MOV BL, AL
+    MOV AH, 02H
+    MOV DL, BL         ; now we decide to show it
+    INT 21H</code></pre></div></div><div></div></div><div class="explain"><p>With <code>01H</code> the key appears as soon as it is pressed; with <code>07H</code> it does not, which is how password inputs hide what is typed.</p></div></section>
+
+<section class="example" id="p13"><h3>Display 'y' or 'Y' if typed, otherwise exit <span class="tag">Class / Assignment 1</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AH, 01H        ; read a character
+    INT 21H
+    CMP AL, 'y'
+    JE  SHOW
+    CMP AL, 'Y'
+    JE  SHOW
+    JMP EXIT           ; neither: do nothing
+SHOW:
+    MOV DL, AL
+    MOV AH, 02H
+    INT 21H
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B[/"Read char → AL"/]
+B --> C{"AL = 'y'?"}
+C -->|Yes| S[/"Display AL"/]
+C -->|No| D{"AL = 'Y'?"}
+D -->|Yes| S
+D -->|No| X(["Exit"])
+S --> X
+</pre></figure></div></div></section>
+
+<div class="navbtns"><a href="addressing.html">❮ Previous</a><span></span><a href="strings-display.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete Programs | 8086 Assembly Tutorial</title>
+<meta name="description" content="Greatest number, absolute value, multi-digit printing, Fibonacci, factorial and a calculator.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html" class="active">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Complete Programs</h1><p class="lead">Greatest number, absolute value, multi-digit printing, Fibonacci, factorial and a calculator.</p>
+<div class="navbtns"><a href="string-programs.html">❮ Previous</a><span></span><a href="past-basics.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#greater-smaller-or-equal">Greater, smaller or equal</a></li><li><a href="#greatest-of-three-numbers">Greatest of three numbers</a></li><li><a href="#absolute-value-of-ax">Absolute value of AX</a></li><li><a href="#print-a-multi-digit-number">Print a multi-digit number</a></li><li><a href="#fibonacci-sequence">Fibonacci sequence</a></li><li><a href="#factorial">Factorial</a></li><li><a href="#simple-calculator">Simple calculator</a></li></ol></nav>
+
+<p>These complete programs combine everything from the earlier lessons. Each one has a flowchart: read it first, then follow the code.</p>
+
+<h2 id="greater-smaller-or-equal">Greater, smaller or equal</h2>
+<section class="example" id="p60"><h3>Which of two numbers is greater? <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    NUM1 DB 25
+    NUM2 DB 15
+    MSG1 DB 'NUM1 is Greater$'
+    MSG2 DB 'NUM2 is Greater$'
+    MSG3 DB 'Both are Equal$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AL, NUM1
+    MOV BL, NUM2
+    CMP AL, BL
+    JG  NUM1_GREATER
+    JL  NUM2_GREATER
+    LEA DX, MSG3          ; neither: equal
+    JMP DISPLAY
+NUM1_GREATER:
+    LEA DX, MSG1
+    JMP DISPLAY
+NUM2_GREATER:
+    LEA DX, MSG2
+DISPLAY:
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>NUM1 is Greater</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AL = NUM1, BL = NUM2"] --> C1{"AL > BL?"}
+C1 -->|Yes| G1["DX = MSG1"] --> P1[/"Print DX"/]
+C1 -->|No| D1{"AL < BL?"}
+D1 -->|Yes| H1["DX = MSG2"] --> P1
+D1 -->|No| E1["DX = MSG3 (equal)"] --> P1
+P1 --> X1(["Exit"])
+</pre></figure></div></div></section>
+
+<h2 id="greatest-of-three-numbers">Greatest of three numbers</h2>
+<section class="example" id="p61"><h3>Read three digits and print the greatest <span class="tag">2018</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AH, 01H          ; NUM1
+    INT 21H
+    SUB AL, 30H
+    MOV BL, AL
+    MOV AH, 01H          ; NUM2
+    INT 21H
+    SUB AL, 30H
+    MOV CL, AL
+    MOV AH, 01H          ; NUM3
+    INT 21H
+    SUB AL, 30H
+    CMP BL, CL           ; compare 1st and 2nd
+    JG  CHECK3
+    MOV BL, CL           ; BL = greater of the two
+CHECK3:
+    CMP BL, AL           ; compare greatest so far with 3rd
+    JG  DISPLAY
+    MOV BL, AL
+DISPLAY:
+    MOV AH, 02H          ; new line
+    MOV DL, 0DH
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, BL
+    ADD DL, 30H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>372
+7</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read n1 → BL, n2 → CL, n3 → AL"/] --> C1{"BL > CL?"}
+C1 -->|No| D1["BL = CL"] --> E1{"BL > AL?"}
+C1 -->|Yes| E1
+E1 -->|No| F1["BL = AL"] --> G1[/"Print BL"/]
+E1 -->|Yes| G1
+G1 --> X1(["Exit"])
+</pre></figure></div></div></section>
+
+<h2 id="absolute-value-of-ax">Absolute value of AX</h2>
+<section class="example" id="p62"><h3>Replace the number in AX by its absolute value <span class="tag">2018, 2023, 2024</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AX, -25
+    CMP AX, 0
+    JGE EXIT            ; already positive or zero
+    NEG AX              ; AX = -AX = 25
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = −25"] --> C1{"AX ≥ 0?"}
+C1 -->|Yes| X1(["Exit"])
+C1 -->|No| D1["AX = −AX"] --> X1
+</pre></figure></div></div></section>
+<div class="callout note"><b>Note:</b> The exit code in this program overwrites AH. In an exam answer, the three lines CMP / JGE / NEG are the actual solution.</div>
+
+<h2 id="print-a-multi-digit-number">Print a multi-digit number</h2>
+<p>INT 21H prints one character at a time, so a number like 123 must be split into digits. Dividing by 10 gives the digits
+from the <b>right</b>, but we must print from the <b>left</b>. The stack reverses the order for us.</p>
+<figure class="diagram"><svg viewBox="0 0 730 200" style="max-width:949px;margin:0 auto" role="img" aria-label="Why the stack is used to print a multi-digit number" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><text x="20" y="22" font-size="13.5" text-anchor="start" class="d-t" font-weight="700">Display 123: divide by 10, push the remainders, then pop them</text><rect x="20" y="40" width="110" height="36" rx="6" class="d-box"/><text x="75.0" y="62.725" font-size="13.5" text-anchor="middle" class="d-t">123 ÷ 10</text><text x="150" y="63" font-size="13" text-anchor="start" class="d-t">quot. 12</text><rect x="230" y="40" width="80" height="36" rx="6" class="d-acc"/><text x="270.0" y="62.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">rem 3</text><line x1="312" y1="58" x2="380" y2="58" class="d-arrow" marker-end="url(#ah)"/><text x="345" y="52" font-size="11" text-anchor="middle" class="d-muted">PUSH</text><rect x="20" y="84" width="110" height="36" rx="6" class="d-box"/><text x="75.0" y="106.725" font-size="13.5" text-anchor="middle" class="d-t">12 ÷ 10</text><text x="150" y="107" font-size="13" text-anchor="start" class="d-t">quot. 1</text><rect x="230" y="84" width="80" height="36" rx="6" class="d-acc"/><text x="270.0" y="106.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">rem 2</text><line x1="312" y1="102" x2="380" y2="102" class="d-arrow" marker-end="url(#ah)"/><text x="345" y="96" font-size="11" text-anchor="middle" class="d-muted">PUSH</text><rect x="20" y="128" width="110" height="36" rx="6" class="d-box"/><text x="75.0" y="150.725" font-size="13.5" text-anchor="middle" class="d-t">1 ÷ 10</text><text x="150" y="151" font-size="13" text-anchor="start" class="d-t">quot. 0</text><rect x="230" y="128" width="80" height="36" rx="6" class="d-acc"/><text x="270.0" y="150.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">rem 1</text><line x1="312" y1="146" x2="380" y2="146" class="d-arrow" marker-end="url(#ah)"/><text x="345" y="140" font-size="11" text-anchor="middle" class="d-muted">PUSH</text><rect x="390" y="40" width="70" height="36" rx="6" class="d-acc3"/><text x="425.0" y="63.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">1</text><rect x="390" y="84" width="70" height="36" rx="6" class="d-acc3"/><text x="425.0" y="107.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">2</text><rect x="390" y="128" width="70" height="36" rx="6" class="d-acc3"/><text x="425.0" y="151.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">3</text><text x="425" y="186" font-size="12" text-anchor="middle" class="d-muted">stack (top = 1)</text><line x1="470" y1="58" x2="540" y2="58" class="d-arrow" marker-end="url(#ah)"/><rect x="550" y="40" width="160" height="120" rx="6" class="d-box"/><text x="630.0" y="81.14999999999999" font-size="13" text-anchor="middle" class="d-t">POP → 1 → print</text><text x="630.0" y="96.75" font-size="13" text-anchor="middle" class="d-t">POP → 2 → print</text><text x="630.0" y="112.35" font-size="13" text-anchor="middle" class="d-t">POP → 3 → print</text><text x="630.0" y="127.95" font-size="13" text-anchor="middle" class="d-t">(+30H for ASCII)</text></svg><figcaption>Why the stack is used to print a multi-digit number</figcaption></figure>
+<ol><li>Let the number be N.</li><li>Divide N by 10.</li><li>Push the remainder (one digit).</li>
+<li>Replace N with the quotient; repeat until N = 0.</li><li>Pop each digit, add 30H, and print it.</li></ol>
+<section class="example" id="p63"><h3>PRINT_NUM procedure (unsigned AX)</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; prints the unsigned number in AX (0-65535)
+PRINT_NUM PROC
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    PUSH DX
+    MOV BX, 10
+    MOV CX, 0            ; digit counter
+DIV_LOOP:
+    MOV DX, 0            ; clear DX before 16-bit DIV
+    DIV BX               ; AX = AX / 10, DX = remainder (one digit)
+    PUSH DX              ; save the digit
+    INC CX
+    CMP AX, 0
+    JNE DIV_LOOP         ; repeat until the quotient is 0
+    MOV AH, 02H
+PRINT_LOOP:
+    POP DX               ; digits come out most-significant first
+    ADD DL, 30H          ; to ASCII
+    INT 21H
+    LOOP PRINT_LOOP
+    POP DX
+    POP CX
+    POP BX
+    POP AX
+    RET
+PRINT_NUM ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["PRINT_NUM"]) --> B1["BX = 10, CX = 0"] --> C1["DX = 0, AX = AX / 10"] --> D1["PUSH remainder, CX + 1"]
+D1 --> E1{"AX = 0?"}
+E1 -->|No| C1
+E1 -->|Yes| F1["POP DX, DL + 30H"] --> G1[/"Display DL"/] --> H1{"CX = CX − 1 ≠ 0?"}
+H1 -->|Yes| F1
+H1 -->|No| X1(["RET"])
+</pre></figure></div></div></section>
+
+<h2 id="fibonacci-sequence">Fibonacci sequence</h2>
+<section class="example" id="p64"><h3>Print the first n Fibonacci terms: 0 1 1 2 3 5 8 <span class="tag">Class homework</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'Enter n (1-7): $'
+    MSG2 DB 0DH, 0AH, 'Sequence: $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 01H          ; take input n
+    INT 21H
+    SUB AL, 30H          ; ASCII -&gt; number
+    MOV CL, AL
+    MOV CH, 0            ; CX = n
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+    MOV BL, 0            ; 1st term = 0
+    MOV BH, 1            ; 2nd term = 1
+    JCXZ EXIT
+FIB:
+    MOV DL, BL           ; print the current term
+    ADD DL, 30H
+    MOV AH, 02H
+    INT 21H
+    MOV DL, ' '          ; print a space
+    INT 21H
+    ADD BL, BH           ; BL = BL + BH (next term)
+    XCHG BL, BH          ; slide the pair forward
+    LOOP FIB
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Enter n (1-7): 7
+Sequence: 0 1 1 2 3 5 8</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read n → CX"/] --> C1["BL = 0, BH = 1"] --> D1{"CX = 0?"}
+D1 -->|Yes| X1(["Stop"])
+D1 -->|No| E1[/"Print BL and a space"/] --> F1["BL = BL + BH"] --> G1["XCHG BL, BH"] --> H1["CX = CX − 1"] --> D1
+</pre></figure></div></div><div class="explain"><p>BL holds the current term and BH the next one. After printing BL, <code>ADD BL,BH</code> makes the next-next term and <code>XCHG</code> slides the pair forward. With single-digit printing, n is limited to 7 (the 8th term is 13).</p></div></section>
+
+<h2 id="factorial">Factorial</h2>
+<section class="example" id="p65"><h3>n! for n = 0 to 8 <span class="tag">Class homework, 2017, 2024</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'Enter n (0-8): $'
+    MSG2 DB 0DH, 0AH, 'Factorial = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 01H          ; read digit n
+    INT 21H
+    SUB AL, 30H          ; ASCII -&gt; number
+    MOV AH, 0
+    MOV CX, AX           ; CX = n
+    MOV AX, 1            ; result = 1 (so 0! = 1)
+    JCXZ SHOW            ; n = 0: skip the loop
+FACT_LOOP:
+    MUL CX               ; AX = AX * CX  (fits 16 bits for n &lt;= 8)
+    LOOP FACT_LOOP       ; CX = n, n-1, ..., 1
+SHOW:
+    PUSH AX              ; keep the result safe
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+    POP AX
+    CALL PRINT_NUM       ; multi-digit print (procedure above)
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+; ... PRINT_NUM PROC goes here ...
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Enter n (0-8): 5
+Factorial = 120</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read n"/] --> C1["AX = 1, CX = n"] --> D1{"CX = 0?"}
+D1 -->|Yes| P1[/"Print AX"/]
+D1 -->|No| E1["AX = AX × CX"] --> F1["CX = CX − 1"] --> D1
+P1 --> X1(["Stop"])
+</pre></figure></div></div><div class="explain"><p>8! = 40320 still fits in 16 bits; 9! = 362880 does not. Add the PRINT_NUM procedure from above before <code>END MAIN</code>. The class version used 0–3 and printed a single digit with <code>ADD DL,30H</code>; this version prints any number of digits.</p></div></section>
+
+<h2 id="simple-calculator">Simple calculator</h2>
+<section class="example" id="p66"><h3>Read digit, operator, digit; print the result <span class="tag">Class homework</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG DB 0DH, 0AH, 'Result = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AH, 01H
+    INT 21H
+    SUB AL, 30H
+    MOV BL, AL           ; first number
+    INT 21H
+    MOV BH, AL           ; operator + - * /
+    INT 21H
+    SUB AL, 30H
+    MOV CL, AL           ; second number
+    LEA DX, MSG
+    MOV AH, 09H
+    INT 21H
+    MOV AL, BL
+    MOV AH, 0
+    CMP BH, '+'
+    JE  DO_ADD
+    CMP BH, '-'
+    JE  DO_SUB
+    CMP BH, '*'
+    JE  DO_MUL
+DO_DIV:
+    DIV CL               ; AL = quotient (AH = 0 already)
+    MOV AH, 0
+    JMP SHOW
+DO_ADD:
+    ADD AL, CL
+    JMP SHOW
+DO_SUB:
+    CMP AL, CL
+    JAE POS
+    PUSH AX              ; negative result: print '-'
+    MOV DL, '-'
+    MOV AH, 02H
+    INT 21H
+    POP AX
+    XCHG AL, CL          ; compute CL - AL instead
+POS:
+    SUB AL, CL
+    MOV AH, 0
+    JMP SHOW
+DO_MUL:
+    MUL CL               ; AX = AL * CL
+SHOW:
+    CALL PRINT_NUM
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+; ... PRINT_NUM PROC goes here ...
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>7*8
+Result = 56</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read a, op, b"/] --> C1[/"Print 'Result ='"/] --> D1{"op?"}
+D1 -->|"+"| E1["AX = a + b"]
+D1 -->|"−"| F1["AX = a − b<br/>(if a < b: print '−', use b − a)"]
+D1 -->|"×"| G1["AX = a × b"]
+D1 -->|"÷"| H1["AX = a ÷ b"]
+E1 --> P1[/"PRINT_NUM"/]
+F1 --> P1
+G1 --> P1
+H1 --> P1
+P1 --> X1(["Exit"])
+</pre></figure></div></div></section>
+<div class="callout warn"><b>Watch out:</b> Division by 0 crashes the program (divide error). A full answer would check <code>CMP CL,0 / JE</code> before DIV.</div>
+
+<div class="navbtns"><a href="string-programs.html">❮ Previous</a><span></span><a href="past-basics.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

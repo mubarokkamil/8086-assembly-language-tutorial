@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Assembly | 8086 Assembly Tutorial</title>
+<meta name="description" content="What assembly language is, why it matters, and the EMU8086 tool.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html" class="active">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Introduction to Assembly</h1><p class="lead">What assembly language is, why it matters, and the EMU8086 tool.</p>
+<div class="navbtns"><a href="index.html">❮ Previous</a><span></span><a href="structure.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#what-is-assembly-language">What is assembly language?</a></li><li><a href="#why-learn-8086-assembly">Why learn 8086 assembly?</a></li><li><a href="#the-tool-emu8086">The tool: EMU8086</a></li><li><a href="#the-8086-in-one-minute">The 8086 in one minute</a></li></ol></nav>
+
+<h2 id="what-is-assembly-language">What is assembly language?</h2>
+<p>A microprocessor only understands numbers: every instruction is a binary <b>machine code</b>. Assembly language gives each
+machine instruction a short, readable name called a <b>mnemonic</b>, such as <code>MOV</code>, <code>ADD</code> or <code>JMP</code>.
+An <b>assembler</b> turns these mnemonics into machine code. One assembly instruction becomes one machine instruction, so
+assembly is a <b>low-level</b> language that controls the hardware directly.</p>
+<div class="tbl"><table class=""><tr><th>Level</th><th>Example</th><th>Who reads it</th></tr><tr><td>High-level (C)</td><td><code>a = a + 5;</code></td><td>People; a compiler translates it</td></tr><tr><td>Assembly</td><td><code>ADD AL, 05H</code></td><td>People; an assembler translates it 1-to-1</td></tr><tr><td>Machine code</td><td><code>04 05</code></td><td>The processor</td></tr></table></div>
+
+<h2 id="why-learn-8086-assembly">Why learn 8086 assembly?</h2>
+<ul><li>You see exactly how the CPU uses registers, memory, the stack and flags.</li><li>Programs are small and fast, and they can touch hardware such as I/O ports directly.</li><li>It explains what a compiler produces from C, so it makes you a better embedded programmer.</li></ul>
+
+<h2 id="the-tool-emu8086">The tool: EMU8086</h2>
+<p>In this course we write and run programs in <b>EMU8086</b>, an emulator of the Intel 8086 with DOS services. You type the
+program, click <b>emulate</b>, then run it or step through it one instruction at a time while watching the registers.</p>
+<ul><li><b>Run</b> executes the whole program; the output appears in the emulator screen.</li><li><b>Single step</b> executes one instruction, which is the best way to learn: watch AX, BX, CX, DX and the flags change.</li><li>Numbers ending in <b>H</b> are hexadecimal (for example 4CH), numbers ending in <b>B</b> are binary.</li></ul>
+
+<h2 id="the-8086-in-one-minute">The 8086 in one minute</h2>
+<ul><li>16-bit processor: registers and the data bus are 16 bits wide.</li><li>20-bit address bus, so it can address 2<sup>20</sup> bytes = 1 MB of memory.</li><li>Memory is used in <b>segments</b> (code, data, stack, extra), each up to 64 KB.</li><li>Instructions fall into groups: data transfer, arithmetic, logical, string, program control and processor control.</li></ul>
+<div class="tbl"><table class=""><tr><th>Group</th><th>Instructions (examples)</th></tr><tr><td>Data transfer</td><td>MOV, XCHG, PUSH, POP, IN, OUT, LEA</td></tr><tr><td>Arithmetic</td><td>ADD, ADC, SUB, SBB, INC, DEC, NEG, CMP, MUL, IMUL, DIV, IDIV</td></tr><tr><td>Logical / bit</td><td>AND, OR, XOR, NOT, TEST, SHL, SHR, SAR, ROL, ROR, RCL, RCR</td></tr><tr><td>String</td><td>MOVSB/W, LODSB/W, STOSB/W, SCASB/W, CMPSB/W, REP, REPE, REPNE</td></tr><tr><td>Program control</td><td>JMP, Jxx, LOOP, JCXZ, CALL, RET, INT</td></tr><tr><td>Processor control</td><td>CLC, STC, CMC, CLD, STD, CLI, STI, HLT, NOP</td></tr></table></div>
+<div class="callout tip"><b>Exam tip:</b> Exam question: <i>Classify the 8086 instruction set</i>. Name the groups and give two or three instructions for each, as in the table above.</div>
+
+<div class="navbtns"><a href="index.html">❮ Previous</a><span></span><a href="structure.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

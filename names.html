@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names and Numbers | 8086 Assembly Tutorial</title>
+<meta name="description" content="Rules for legal names and legal numbers, with every classic exam example.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html" class="active">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Names and Numbers</h1><p class="lead">Rules for legal names and legal numbers, with every classic exam example.</p>
+<div class="navbtns"><a href="number-systems.html">❮ Previous</a><span></span><a href="variables.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#naming-rules-for-labels-and-variables">Naming rules for labels and variables</a></li><li><a href="#legal-or-illegal-worked-list">Legal or illegal? (worked list)</a></li><li><a href="#legal-numbers-in-the-8086">Legal numbers in the 8086</a></li></ol></nav>
+
+<h2 id="naming-rules-for-labels-and-variables">Naming rules for labels and variables</h2>
+<p>Every variable, label and procedure needs a name. The assembler accepts a name only if it follows these rules:</p>
+<ol>
+<li>A name can contain <b>digits</b> (0–9), <b>letters</b> (A–Z, a–z) and the special characters <b>@ $ ? _ .</b></li>
+<li>The <b>first character must not be a digit</b>.</li>
+<li><b>No spaces</b> are allowed.</li>
+<li><b>Reserved words</b> (register names such as AX, instruction names such as MOV) cannot be used.</li>
+<li>A name can be up to <b>31 characters</b> long.</li>
+<li>A period (<b>.</b>) may appear only as the first character.</li>
+</ol>
+<div class="callout tip"><b>Exam tip:</b> Memory trick from class: <b>No D.R.S.</b> – no <b>D</b>igit first, no <b>R</b>eserved word, no <b>S</b>pace.</div>
+
+<h2 id="legal-or-illegal-worked-list">Legal or illegal? (worked list)</h2>
+<div class="tbl"><table class=""><tr><th>Name</th><th>Verdict</th><th>Reason</th></tr><tr><td><code>TWO WORDS</code></td><td>Illegal</td><td>contains a space</td></tr><tr><td><code>?1</code></td><td>Legal</td><td>? is an allowed character and the first character is not a digit</td></tr><tr><td><code>Two_Words</code></td><td>Legal</td><td>letters and underscore</td></tr><tr><td><code>.@?</code></td><td>Legal</td><td>period is the first character; @ and ? are allowed</td></tr><tr><td><code>$145</code></td><td>Legal</td><td>$ is allowed and comes first</td></tr><tr><td><code>LET'S_GO</code></td><td>Illegal</td><td>apostrophe ' is not allowed</td></tr><tr><td><code>T=.</code></td><td>Illegal</td><td>= is not allowed, and the period is not first</td></tr><tr><td><code>Message.1</code></td><td>Illegal</td><td>period not in the first position</td></tr><tr><td><code>dogs&amp;cats</code></td><td>Illegal</td><td>&amp; is not allowed</td></tr><tr><td><code>@A?</code></td><td>Legal</td><td>all allowed characters</td></tr><tr><td><code>?ONE</code></td><td>Legal</td><td>all allowed characters</td></tr><tr><td><code>1ST</code></td><td>Illegal</td><td>starts with a digit</td></tr></table></div>
+
+<h2 id="legal-numbers-in-the-8086">Legal numbers in the 8086</h2>
+<div class="tbl"><table class=""><tr><th>Base</th><th>Digits</th><th>Suffix</th><th>Example</th></tr><tr><td>Decimal</td><td>0–9</td><td>none (or D)</td><td><code>246</code></td></tr><tr><td>Binary</td><td>0, 1</td><td>B</td><td><code>1110B</code></td></tr><tr><td>Hexadecimal</td><td>0–9, A–F</td><td>H</td><td><code>246H</code></td></tr></table></div>
+<ol>
+<li>A <b>hexadecimal number must begin with a digit</b>. Write <code>0FFFEH</code>, not <code>FFFEH</code> (that would look like a name).</li>
+<li><b>No commas</b> are allowed inside a number.</li>
+<li>One hex digit = 4 bits, so <code>12H</code> is 8-bit and <code>1234H</code> is 16-bit.</li>
+</ol>
+<div class="tbl"><table class=""><tr><th>Number</th><th>Legal?</th><th>Type / reason</th></tr><tr><td><code>246</code></td><td>Legal</td><td>decimal</td></tr><tr><td><code>246h</code></td><td>Legal</td><td>hexadecimal</td></tr><tr><td><code>1001</code></td><td>Legal</td><td>decimal</td></tr><tr><td><code>1,101</code></td><td>Illegal</td><td>contains a comma</td></tr><tr><td><code>2A3h</code></td><td>Legal</td><td>hexadecimal</td></tr><tr><td><code>FFFEh</code></td><td>Illegal</td><td>hex starting with a letter</td></tr><tr><td><code>0Ah</code></td><td>Legal</td><td>hexadecimal</td></tr><tr><td><code>Bh</code></td><td>Illegal</td><td>hex starting with a letter</td></tr><tr><td><code>1110b</code></td><td>Legal</td><td>binary</td></tr><tr><td><code>0FFFEh</code></td><td>Legal</td><td>hexadecimal</td></tr></table></div>
+<div class="callout tip"><b>Exam tip:</b> These two tables are asked almost every year (2022, 2023, TT2). Give the reason, not just legal/illegal.</div>
+
+<div class="navbtns"><a href="number-systems.html">❮ Previous</a><span></span><a href="variables.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

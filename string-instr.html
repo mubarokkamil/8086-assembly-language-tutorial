@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Instructions | 8086 Assembly Tutorial</title>
+<meta name="description" content="MOVSB, STOSB, LODSB, SCASB, CMPSB and the REP prefixes.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html" class="active">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>String Instructions</h1><p class="lead">MOVSB, STOSB, LODSB, SCASB, CMPSB and the REP prefixes.</p>
+<div class="navbtns"><a href="shift-rotate.html">❮ Previous</a><span></span><a href="string-programs.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#the-string-instructions">The string instructions</a></li><li><a href="#repeat-prefixes">Repeat prefixes</a></li><li><a href="#movsb-copy-a-string">MOVSB: copy a string</a></li><li><a href="#stosb-store-al-into-memory">STOSB: store AL into memory</a></li><li><a href="#lodsb-load-memory-into-al">LODSB: load memory into AL</a></li><li><a href="#scasb-search-for-a-character">SCASB: search for a character</a></li><li><a href="#cmpsb-compare-two-strings">CMPSB: compare two strings</a></li><li><a href="#print-a-string-backwards-sust-eee">Print a string backwards: 'SUST EEE'</a></li></ol></nav>
+
+<h2 id="the-string-instructions">The string instructions</h2>
+<p>String instructions work on a block of bytes or words in memory and update the pointers automatically. The source is
+<b>DS:SI</b> and the destination is <b>ES:DI</b>, so set <b>ES = DS</b> when both strings are in the data segment.</p>
+<figure class="diagram"><svg viewBox="0 0 720 230" style="max-width:936px;margin:0 auto" role="img" aria-label="The five string instructions (B = byte, W = word)" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="10" width="160" height="36" rx="6" class="d-acc"/><text x="100.0" y="32.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">MOVSB / MOVSW</text><rect x="190" y="10" width="260" height="36" rx="6" class="d-box"/><text x="320.0" y="32.55" font-size="13" text-anchor="middle" class="d-t">DS:[SI] → ES:[DI]</text><text x="465" y="33" font-size="12.5" text-anchor="start" class="d-muted">move memory to memory</text><rect x="20" y="54" width="160" height="36" rx="6" class="d-acc"/><text x="100.0" y="76.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">STOSB / STOSW</text><rect x="190" y="54" width="260" height="36" rx="6" class="d-box"/><text x="320.0" y="76.55" font-size="13" text-anchor="middle" class="d-t">AL/AX → ES:[DI]</text><text x="465" y="77" font-size="12.5" text-anchor="start" class="d-muted">store register into memory</text><rect x="20" y="98" width="160" height="36" rx="6" class="d-acc"/><text x="100.0" y="120.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">LODSB / LODSW</text><rect x="190" y="98" width="260" height="36" rx="6" class="d-box"/><text x="320.0" y="120.55" font-size="13" text-anchor="middle" class="d-t">DS:[SI] → AL/AX</text><text x="465" y="121" font-size="12.5" text-anchor="start" class="d-muted">load memory into register</text><rect x="20" y="142" width="160" height="36" rx="6" class="d-acc"/><text x="100.0" y="164.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">SCASB / SCASW</text><rect x="190" y="142" width="260" height="36" rx="6" class="d-box"/><text x="320.0" y="164.55" font-size="13" text-anchor="middle" class="d-t">compare AL/AX with ES:[DI]</text><text x="465" y="165" font-size="12.5" text-anchor="start" class="d-muted">search (register vs memory)</text><rect x="20" y="186" width="160" height="36" rx="6" class="d-acc"/><text x="100.0" y="208.725" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">CMPSB / CMPSW</text><rect x="190" y="186" width="260" height="36" rx="6" class="d-box"/><text x="320.0" y="208.55" font-size="13" text-anchor="middle" class="d-t">compare DS:[SI] with ES:[DI]</text><text x="465" y="209" font-size="12.5" text-anchor="start" class="d-muted">compare memory with memory</text></svg><figcaption>The five string instructions (B = byte, W = word)</figcaption></figure>
+<div class="tbl"><table class=""><tr><th>Direction flag</th><th>Set by</th><th>After each step</th></tr><tr><td>DF = 0</td><td><code>CLD</code></td><td>SI and DI <b>increase</b> (forward through the string)</td></tr><tr><td>DF = 1</td><td><code>STD</code></td><td>SI and DI <b>decrease</b> (backward)</td></tr></table></div>
+<p>Byte versions (…B) move SI/DI by 1, word versions (…W) by 2.</p>
+
+<h2 id="repeat-prefixes">Repeat prefixes</h2>
+<div class="tbl"><table class=""><tr><th>Prefix</th><th>Repeats while</th><th>Used with</th></tr><tr><td><code>REP</code></td><td>CX ≠ 0</td><td>MOVS, STOS</td></tr><tr><td><code>REPE / REPZ</code></td><td>CX ≠ 0 and the items are equal (ZF = 1)</td><td>CMPS, SCAS</td></tr><tr><td><code>REPNE / REPNZ</code></td><td>CX ≠ 0 and the items are not equal (ZF = 0)</td><td>CMPS, SCAS</td></tr></table></div>
+<p>Each repetition decrements CX. <code>CMPSB</code> compares <b>memory to memory</b>; <code>SCASB</code> compares a <b>register (AL) to memory</b>.</p>
+
+<h2 id="movsb-copy-a-string">MOVSB: copy a string</h2>
+<figure class="diagram"><svg viewBox="0 0 750 215" style="max-width:975px;margin:0 auto" role="img" aria-label="MOVSB copies one byte and moves SI and DI automatically" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><text x="20" y="24" font-size="13.5" text-anchor="start" class="d-t" font-weight="700">Source  DS:SI</text><text x="20" y="134" font-size="13.5" text-anchor="start" class="d-t" font-weight="700">Destination  ES:DI</text><rect x="20" y="34" width="52" height="40" rx="6" class="d-acc"/><text x="46.0" y="59.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">H</text><rect x="20" y="144" width="52" height="40" rx="6" class="d-acc3"/><text x="46.0" y="169.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">H</text><rect x="76" y="34" width="52" height="40" rx="6" class="d-box"/><text x="102.0" y="59.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">E</text><rect x="76" y="144" width="52" height="40" rx="6" class="d-empty"/><text x="102.0" y="169.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">?</text><rect x="132" y="34" width="52" height="40" rx="6" class="d-box"/><text x="158.0" y="59.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">L</text><rect x="132" y="144" width="52" height="40" rx="6" class="d-empty"/><text x="158.0" y="169.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">?</text><rect x="188" y="34" width="52" height="40" rx="6" class="d-box"/><text x="214.0" y="59.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">L</text><rect x="188" y="144" width="52" height="40" rx="6" class="d-empty"/><text x="214.0" y="169.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">?</text><rect x="244" y="34" width="52" height="40" rx="6" class="d-box"/><text x="270.0" y="59.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">O</text><rect x="244" y="144" width="52" height="40" rx="6" class="d-empty"/><text x="270.0" y="169.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">?</text><line x1="46" y1="76" x2="46" y2="140" class="d-arrow" marker-end="url(#ah)"/><text x="46" y="90" font-size="12" text-anchor="middle" class="d-muted">SI</text><text x="46" y="204" font-size="12" text-anchor="middle" class="d-muted">DI</text><rect x="330" y="40" width="400" height="140" rx="6" class="d-box"/><text x="530.0" y="82.32499999999999" font-size="13.5" text-anchor="middle" class="d-t">MOVSB:</text><text x="530.0" y="98.52499999999999" font-size="13.5" text-anchor="middle" class="d-t">1. copy byte DS:[SI] → ES:[DI]</text><text x="530.0" y="114.725" font-size="13.5" text-anchor="middle" class="d-t">2. if DF = 0 (CLD): SI+1, DI+1</text><text x="530.0" y="130.925" font-size="13.5" text-anchor="middle" class="d-t">   if DF = 1 (STD): SI−1, DI−1</text><text x="530.0" y="147.125" font-size="13.5" text-anchor="middle" class="d-t">REP repeats it CX times</text></svg><figcaption>MOVSB copies one byte and moves SI and DI automatically</figcaption></figure>
+<div class="demo" data-demo="movsb"></div>
+<section class="example" id="p53"><h3>Copy 'HELLO' from A to B in normal order <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    A DB 'HELLO$'
+    B DB 5 DUP(?)
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV ES, AX          ; destination B is also in the data segment
+    LEA SI, A           ; SI points to the start of A ('H')
+    LEA DI, B           ; DI points to the start of B
+    CLD                 ; DF = 0, move forward
+    MOV CX, 5           ; we move 5 letters
+    REP MOVSB           ; repeat MOVSB 5 times
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DS = ES = data"] --> C1["SI = A, DI = B"] --> D1["CLD, CX = 5"]
+D1 --> E1["MOVSB: B[DI] = A[SI]<br/>SI+1, DI+1, CX−1"] --> F1{"CX ≠ 0?"}
+F1 -->|Yes| E1
+F1 -->|No| X1(["B = 'HELLO'"])
+</pre></figure></div></div></section>
+<section class="example" id="p54"><h3>Copy in reverse order <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    A DB 'HELLO$'
+    B DB 5 DUP(?)
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV ES, AX
+    LEA SI, A+4         ; SI points to the end of A ('O')
+    LEA DI, B           ; DI points to the start of B
+    STD                 ; DF = 1: SI and DI go down by 1
+    MOV CX, 5
+MOVE:
+    MOVSB               ; copy, then SI-1 and DI-1
+    ADD DI, 2           ; undo DI-1 and move forward: DI+1 overall
+    LOOP MOVE
+    MOV AH, 4CH         ; B = 'OLLEH'
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["SI = A+4 (end), DI = B (start)"] --> C1["STD, CX = 5"]
+C1 --> D1["MOVSB: B[DI] = A[SI]<br/>SI−1, DI−1"] --> E1["DI = DI + 2"] --> F1{"CX = CX − 1 ≠ 0?"}
+F1 -->|Yes| D1
+F1 -->|No| X1(["B = 'OLLEH'"])
+</pre></figure></div></div><div class="explain"><p>SI must go backward and DI forward, but DF moves both the same way. With STD both go down by 1, so ADD DI,2 turns DI's step into +1.</p></div></section>
+
+<h2 id="stosb-store-al-into-memory">STOSB: store AL into memory</h2>
+<section class="example" id="p55"><h3>Store 'A' in a string and display it <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    STR DB 10 DUP(?)
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV ES, AX
+    LEA DI, STR          ; DI -&gt; start of STR
+    CLD
+    MOV AL, 'A'
+    STOSB                ; STR[0] = 'A', DI + 1
+    MOV AL, '$'
+    STOSB                ; STR[1] = '$'
+    LEA DX, STR          ; display
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>A</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DI = STR, CLD"] --> C1["AL = 'A', STOSB"] --> D1["AL = '$', STOSB"] --> E1[/"Print STR"/] --> X1(["Exit"])
+</pre></figure></div></div></section>
+<div class="callout tip"><b>Exam tip:</b> <code>REP STOSB</code> with AL = 0 and CX = 100 clears 100 bytes in one line.</div>
+
+<h2 id="lodsb-load-memory-into-al">LODSB: load memory into AL</h2>
+<section class="example" id="p56"><h3>Load the string 'ABC' one byte at a time <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    STR DB 'ABC'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA SI, STR
+    CLD
+    LODSB               ; AL = 'A', SI + 1
+    LODSB               ; AL = 'B'
+    LODSB               ; AL = 'C'
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["SI = STR, CLD"] --> C1["LODSB → AL = 'A'"] --> D1["LODSB → AL = 'B'"] --> E1["LODSB → AL = 'C'"] --> X1(["Exit"])
+</pre></figure></div></div></section>
+
+<h2 id="scasb-search-for-a-character">SCASB: search for a character</h2>
+<section class="example" id="p57"><h3>Search 'B' in 'ABC' <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    STR  DB 'ABC'
+    MSG1 DB 'FOUND$'
+    MSG2 DB 'NOT FOUND$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV ES, AX
+    LEA DI, STR
+    CLD
+    MOV AL, 'B'          ; character to find
+    MOV CX, 3            ; length of 'ABC'
+    REPNE SCASB          ; repeat while not equal (CX times)
+    JNE NOTFOUND         ; ZF = 0 at the end: no match
+    LEA DX, MSG1
+    JMP DISPLAY
+NOTFOUND:
+    LEA DX, MSG2
+DISPLAY:
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>FOUND</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DI = STR, AL = 'B', CX = 3"] --> C1["SCASB: compare AL with ES:[DI]<br/>DI+1, CX−1"]
+C1 --> D1{"equal or CX = 0?"}
+D1 -->|No| C1
+D1 -->|Yes| E1{"ZF = 1 (match)?"}
+E1 -->|Yes| F1[/"Print FOUND"/]
+E1 -->|No| G1[/"Print NOT FOUND"/]
+F1 --> X1(["Exit"])
+G1 --> X1
+</pre></figure></div></div></section>
+
+<h2 id="cmpsb-compare-two-strings">CMPSB: compare two strings</h2>
+<section class="example" id="p58"><h3>Are two strings equal? <span class="tag">Class / Assignment 2</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    S1   DB 'SUST'
+    S2   DB 'SUST'
+    MSG1 DB 'EQUAL$'
+    MSG2 DB 'NOT EQUAL$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV ES, AX
+    LEA SI, S1
+    LEA DI, S2
+    CLD
+    MOV CX, 4
+    REPE CMPSB           ; repeat while equal
+    JNE DIFF             ; stopped on a mismatch
+    LEA DX, MSG1
+    JMP SHOW
+DIFF:
+    LEA DX, MSG2
+SHOW:
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>EQUAL</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["SI = S1, DI = S2, CX = 4"] --> C1["CMPSB: compare [SI] with [DI]<br/>SI+1, DI+1, CX−1"]
+C1 --> D1{"equal and CX ≠ 0?"}
+D1 -->|Yes| C1
+D1 -->|No| E1{"last compare equal?"}
+E1 -->|Yes| F1[/"Print EQUAL"/]
+E1 -->|No| G1[/"Print NOT EQUAL"/]
+F1 --> X1(["Exit"])
+G1 --> X1
+</pre></figure></div></div></section>
+
+<h2 id="print-a-string-backwards-sust-eee">Print a string backwards: 'SUST EEE'</h2>
+<section class="example" id="p59"><h3>Print 'SUST EEE' backwards <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG DB 'SUST EEE'    ; 8 characters, offsets MSG+0 .. MSG+7
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA SI, MSG+7        ; last character
+    MOV CX, 8            ; number of characters
+    MOV AH, 02H
+REVERSE:
+    MOV DL, [SI]
+    INT 21H
+    DEC SI
+    LOOP REVERSE
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>EEE TSUS</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["SI = MSG + 7, CX = 8"] --> C1[/"Display [SI]"/] --> D1["SI = SI − 1"] --> E1{"CX = CX − 1 ≠ 0?"}
+E1 -->|Yes| C1
+E1 -->|No| X1(["Exit"])
+</pre></figure></div></div><div class="explain"><p>The class version stopped with <code>CMP SI,0 / JGE</code>, which works only because MSG happens to be at offset 0. Counting with CX works wherever the string is stored.</p></div></section>
+
+<div class="navbtns"><a href="shift-rotate.html">❮ Previous</a><span></span><a href="string-programs.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

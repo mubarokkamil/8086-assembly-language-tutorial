@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat Sheet | 8086 Assembly Tutorial</title>
+<meta name="description" content="Every instruction, service and jump from this course on one page.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html" class="active">Cheat Sheet</a></nav>
+<main>
+<h1>Cheat Sheet</h1><p class="lead">Every instruction, service and jump from this course on one page.</p>
+<div class="navbtns"><a href="past-strings.html">❮ Previous</a><span></span></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#all-instructions-at-a-glance">All instructions at a glance</a></li><li><a href="#int-21h-services">INT 21H services</a></li><li><a href="#jumps">Jumps</a></li><li><a href="#handy-numbers">Handy numbers</a></li><li><a href="#program-template">Program template</a></li></ol></nav>
+
+<h2 id="all-instructions-at-a-glance">All instructions at a glance</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Operation</th><th>Flags</th><th>Lesson</th></tr><tr><td><code>MOV d,s</code></td><td>d = s</td><td>none</td><td><a href='mov.html'>MOV</a></td></tr><tr><td><code>XCHG a,b</code></td><td>swap a and b</td><td>none</td><td><a href='mov.html'>MOV</a></td></tr><tr><td><code>LEA r,mem</code></td><td>r = offset of mem</td><td>none</td><td><a href='strings-display.html'>Strings</a></td></tr><tr><td><code>PUSH / POP</code></td><td>SP−2 then store / load then SP+2</td><td>none (POPF loads all)</td><td><a href='stack.html'>Stack</a></td></tr><tr><td><code>IN AL,port / OUT port,AL</code></td><td>read / write an I/O port</td><td>none</td><td><a href='stack.html'>Stack</a></td></tr><tr><td><code>ADD / ADC</code></td><td>d = d + s ( + CF)</td><td>all status</td><td><a href='arithmetic.html'>Arithmetic</a></td></tr><tr><td><code>SUB / SBB</code></td><td>d = d − s ( − CF)</td><td>all status</td><td><a href='arithmetic.html'>Arithmetic</a></td></tr><tr><td><code>INC / DEC</code></td><td>d ± 1</td><td>all except CF</td><td><a href='arithmetic.html'>Arithmetic</a></td></tr><tr><td><code>NEG d</code></td><td>d = −d</td><td>all status</td><td><a href='arithmetic.html'>Arithmetic</a></td></tr><tr><td><code>CMP a,b</code></td><td>a − b, flags only</td><td>all status</td><td><a href='arithmetic.html'>Arithmetic</a></td></tr><tr><td><code>MUL / IMUL s</code></td><td>AX = AL×s or DX:AX = AX×s</td><td>CF, OF</td><td><a href='muldiv.html'>MUL/DIV</a></td></tr><tr><td><code>DIV / IDIV s</code></td><td>AL,AH = AX÷s or AX,DX = DX:AX÷s</td><td>undefined</td><td><a href='muldiv.html'>MUL/DIV</a></td></tr><tr><td><code>CBW / CWD</code></td><td>sign-extend AL→AX / AX→DX:AX</td><td>none</td><td><a href='muldiv.html'>MUL/DIV</a></td></tr><tr><td><code>AND / OR / XOR</code></td><td>bitwise</td><td>CF=OF=0, ZF SF PF</td><td><a href='logic.html'>Logic</a></td></tr><tr><td><code>NOT d</code></td><td>invert all bits</td><td>none</td><td><a href='logic.html'>Logic</a></td></tr><tr><td><code>TEST a,b</code></td><td>a AND b, flags only</td><td>CF=OF=0, ZF SF PF</td><td><a href='logic.html'>Logic</a></td></tr><tr><td><code>SHL SHR SAR</code></td><td>shift by 1 or CL</td><td>CF = bit shifted out</td><td><a href='shift-rotate.html'>Shift</a></td></tr><tr><td><code>ROL ROR RCL RCR</code></td><td>rotate by 1 or CL</td><td>CF</td><td><a href='shift-rotate.html'>Shift</a></td></tr><tr><td><code>JMP label</code></td><td>always jump</td><td>none</td><td><a href='jumps.html'>Jumps</a></td></tr><tr><td><code>Jxx label</code></td><td>jump if condition</td><td>reads flags</td><td><a href='jumps.html'>Jumps</a></td></tr><tr><td><code>LOOP label</code></td><td>CX−1; jump if CX ≠ 0</td><td>none</td><td><a href='loops.html'>Loops</a></td></tr><tr><td><code>JCXZ label</code></td><td>jump if CX = 0</td><td>none</td><td><a href='loops.html'>Loops</a></td></tr><tr><td><code>CALL / RET</code></td><td>call procedure / return</td><td>none</td><td><a href='procedures.html'>Procedures</a></td></tr><tr><td><code>MOVSB/W</code></td><td>ES:[DI] = DS:[SI], move SI, DI</td><td>none</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>STOSB/W</code></td><td>ES:[DI] = AL/AX</td><td>none</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>LODSB/W</code></td><td>AL/AX = DS:[SI]</td><td>none</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>SCASB/W</code></td><td>compare AL/AX with ES:[DI]</td><td>all status</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>CMPSB/W</code></td><td>compare DS:[SI] with ES:[DI]</td><td>all status</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>REP / REPE / REPNE</code></td><td>repeat while CX ≠ 0 (and ZF = 1 / 0)</td><td>–</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>CLC STC CMC</code></td><td>CF = 0 / 1 / NOT CF</td><td>CF</td><td><a href='registers.html'>Flags</a></td></tr><tr><td><code>CLD STD</code></td><td>DF = 0 / 1</td><td>DF</td><td><a href='string-instr.html'>Strings</a></td></tr><tr><td><code>CLI STI</code></td><td>IF = 0 / 1</td><td>IF</td><td><a href='registers.html'>Flags</a></td></tr><tr><td><code>INT 21H</code></td><td>DOS service selected by AH</td><td>–</td><td><a href='io.html'>I/O</a></td></tr></table></div>
+
+<h2 id="int-21h-services">INT 21H services</h2>
+<div class="tbl"><table class=""><tr><th>AH</th><th>Service</th></tr><tr><td>01H</td><td>read char with echo → AL</td></tr><tr><td>07H</td><td>read char without echo → AL</td></tr><tr><td>02H</td><td>display char in DL</td></tr><tr><td>09H</td><td>display '$'-ended string at DS:DX</td></tr><tr><td>4CH</td><td>exit to DOS</td></tr></table></div>
+
+<h2 id="jumps">Jumps</h2>
+<div class="tbl"><table class=""><tr><th>Compare</th><th>Signed</th><th>Unsigned</th></tr><tr><td>&gt;</td><td>JG</td><td>JA</td></tr><tr><td>≥</td><td>JGE</td><td>JAE / JNC</td></tr><tr><td>&lt;</td><td>JL</td><td>JB / JC</td></tr><tr><td>≤</td><td>JLE</td><td>JBE</td></tr><tr><td>=</td><td>JE / JZ</td><td>JE / JZ</td></tr><tr><td>≠</td><td>JNE / JNZ</td><td>JNE / JNZ</td></tr></table></div>
+
+<h2 id="handy-numbers">Handy numbers</h2>
+<div class="tbl"><table class=""><tr><th>Value</th><th>Meaning</th></tr><tr><td>30H</td><td>add to a digit to get its ASCII ('0' = 30H)</td></tr><tr><td>20H</td><td>difference between upper- and lowercase</td></tr><tr><td>0DH / 0AH</td><td>carriage return / line feed</td></tr><tr><td>24H</td><td>'$', end of a 09H string</td></tr><tr><td>41H / 61H</td><td>'A' / 'a'</td></tr><tr><td>0100H</td><td>TF mask (bit 8) in FLAGS</td></tr></table></div>
+
+<h2 id="program-template">Program template</h2>
+<div class="codebox"><div class="code-h"><span>Copy this to start any program</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    ; variables
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    ; program
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div>
+
+<div class="navbtns"><a href="past-strings.html">❮ Previous</a><span></span></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

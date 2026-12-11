@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift and Rotate | 8086 Assembly Tutorial</title>
+<meta name="description" content="SHL, SHR, SAR, ROL, ROR, RCL and RCR, with bit-counting and bit-reversing programs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html" class="active">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Shift and Rotate</h1><p class="lead">SHL, SHR, SAR, ROL, ROR, RCL and RCR, with bit-counting and bit-reversing programs.</p>
+<div class="navbtns"><a href="logic.html">❮ Previous</a><span></span><a href="string-instr.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#shift-instructions">Shift instructions</a></li><li><a href="#rotate-instructions">Rotate instructions</a></li><li><a href="#count-the-1-bits-in-ax">Count the 1 bits in AX</a></li><li><a href="#reverse-the-bit-pattern-of-a-register">Reverse the bit pattern of a register</a></li></ol></nav>
+
+<h2 id="shift-instructions">Shift instructions</h2>
+<p>A shift moves every bit of a register left or right. The bit that falls out goes into <b>CF</b>.
+Shift by 1 with <code>SHL AL, 1</code>, or by more than 1 by putting the count in <b>CL</b>: <code>MOV CL, 3 / SHL AL, CL</code>.</p>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="SHL" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="20" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="50.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="120" y1="71" x2="82" y2="71" class="d-arrow" marker-end="url(#ah)"/><rect x="430" y="54" width="34" height="34" rx="6" class="d-acc3"/><text x="447.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">0</text><line x1="430" y1="71" x2="392" y2="71" class="d-arrow" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">SHL</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">every bit moves left; MSB → CF; 0 enters LSB  (× 2)</text></svg><figcaption>SHL</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="SHR" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="430" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="460.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="390" y1="71" x2="428" y2="71" class="d-arrow" marker-end="url(#ah)"/><rect x="46" y="54" width="34" height="34" rx="6" class="d-acc3"/><text x="63.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">0</text><line x1="80" y1="71" x2="118" y2="71" class="d-arrow" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">SHR</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">every bit moves right; LSB → CF; 0 enters MSB  (÷ 2, unsigned)</text></svg><figcaption>SHR</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="SAR" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="430" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="460.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="390" y1="71" x2="428" y2="71" class="d-arrow" marker-end="url(#ah)"/><path d="M132,54 C132,34 170,34 170,52" class="d-arrow" fill="none" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">SAR</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">bits move right; LSB → CF; MSB keeps its value (÷ 2, signed)</text></svg><figcaption>SAR</figcaption></figure>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Effect</th><th>Arithmetic meaning</th></tr><tr><td><code>SHL / SAL</code></td><td>shift left, 0 into LSB, MSB into CF</td><td>× 2 per shift</td></tr><tr><td><code>SHR</code></td><td>shift right, 0 into MSB, LSB into CF</td><td>÷ 2, unsigned</td></tr><tr><td><code>SAR</code></td><td>shift right, MSB keeps its value (sign copied)</td><td>÷ 2, signed (rounds toward −∞)</td></tr></table></div>
+<div class="codebox"><div class="code-h"><span>Examples from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, 05H      ; AL = 0000 0101b = 5
+SHL AL, 1        ; AL = 0000 1010b = 10, CF = 0
+
+MOV AL, 11111100b
+MOV CL, 03H
+SAL AL, CL       ; three shifts:
+                 ; 1111 1000  CF = 1
+                 ; 1111 0000  CF = 1
+                 ; 1110 0000  CF = 1</code></pre></div>
+
+<h2 id="rotate-instructions">Rotate instructions</h2>
+<p>A rotate is a shift where the bit that falls out comes back in at the other end. RCL and RCR rotate <b>through</b> CF,
+so they act like 9-bit (or 17-bit) rotates.</p>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="ROL" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="20" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="50.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="120" y1="71" x2="82" y2="71" class="d-arrow" marker-end="url(#ah)"/><path d="M130,88 C130,118 380,118 380,90" class="d-arrow" fill="none" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">ROL</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">bits move left; MSB goes to LSB and is copied into CF</text></svg><figcaption>ROL</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="ROR" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="430" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="460.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="390" y1="71" x2="428" y2="71" class="d-arrow" marker-end="url(#ah)"/><path d="M380,88 C380,118 130,118 130,90" class="d-arrow" fill="none" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">ROR</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">bits move right; LSB goes to MSB and is copied into CF</text></svg><figcaption>ROR</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="RCL" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="20" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="50.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="120" y1="71" x2="82" y2="71" class="d-arrow" marker-end="url(#ah)"/><path d="M50,88 C50,124 380,124 380,90" class="d-arrow" fill="none" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">RCL</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">bits move left; MSB → CF; old CF → LSB (9-bit rotate)</text></svg><figcaption>RCL</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 540 140" style="max-width:702px;margin:0 auto" role="img" aria-label="RCR" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="120" y="54" width="32" height="34" rx="6" class="d-box"/><text x="136.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">MSB</text><rect x="154" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="188" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="222" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="256" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="290" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="324" y="54" width="32" height="34" rx="6" class="d-box"/><rect x="358" y="54" width="32" height="34" rx="6" class="d-box"/><text x="374.0" y="74.675" font-size="10.5" text-anchor="middle" class="d-t" font-weight="700">LSB</text><rect x="430" y="54" width="60" height="34" rx="6" class="d-acc"/><text x="460.0" y="75.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">CF</text><line x1="390" y1="71" x2="428" y2="71" class="d-arrow" marker-end="url(#ah)"/><path d="M460,88 C460,124 130,124 130,90" class="d-arrow" fill="none" marker-end="url(#ah)"/><text x="20" y="24" font-size="16" text-anchor="start" class="d-t" font-weight="700">RCR</text><text x="80" y="24" font-size="12.5" text-anchor="start" class="d-muted">bits move right; LSB → CF; old CF → MSB (9-bit rotate)</text></svg><figcaption>RCR</figcaption></figure>
+<div class="codebox"><div class="code-h"><span>Examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>STC              ; CF = 1
+MOV AL, 01H      ; AL = 0000 0001b
+RCR AL, 1        ; AL = 1000 0000b, CF = 1  (old CF entered the MSB, LSB went to CF)
+
+CLC              ; CF = 0
+MOV BL, 88H      ; BL = 1000 1000b
+RCL BL, 1        ; BL = 0001 0000b, CF = 1
+RCL BL, 1        ; BL = 0010 0001b, CF = 0</code></pre></div>
+<div class="demo" data-demo="shift"></div>
+
+
+<div class="codebox"><div class="code-h"><span>More examples from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, 10000001b
+ROL AL, 1           ; AL = 00000011b, CF = 1  (MSB went to LSB and CF)
+
+MOV AL, 10000001b
+ROR AL, 1           ; AL = 11000000b, CF = 1  (LSB went to MSB and CF)
+
+MOV AL, 11000100b
+SAR AL, 1           ; AL = 11100010b, CF = 0  (sign bit copied)</code></pre></div>
+<div class="callout note"><b>Note:</b> A segment register cannot be shifted. The destination must be an 8- or 16-bit general register or memory, and a count above 1 must be in CL.</div>
+
+<h2 id="count-the-1-bits-in-ax">Count the 1 bits in AX</h2>
+<section class="example" id="p51"><h3>Count the number of 1 bits using SHR and JNC <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG DB 'No. of 1 bits = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AX, 0F0FH       ; example value (eight 1 bits)
+    MOV CX, 16          ; AX has 16 bits
+    MOV BX, 0           ; counter = 0
+COUNT:
+    SHR AX, 1           ; LSB -&gt; CF
+    JNC SKIP            ; CF = 0: not a 1 bit
+    INC BX              ; CF = 1: count it
+SKIP:
+    LOOP COUNT
+    LEA DX, MSG
+    MOV AH, 09H
+    INT 21H
+    MOV DL, BL          ; final count (single digit here)
+    ADD DL, 30H         ; to ASCII
+    MOV AH, 02H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>No. of 1 bits = 8</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = value, CX = 16, BX = 0"] --> C1["SHR AX,1 (LSB → CF)"] --> D1{"CF = 1?"}
+D1 -->|Yes| E1["BX = BX + 1"] --> F1{"CX = CX − 1 ≠ 0?"}
+D1 -->|No| F1
+F1 -->|Yes| C1
+F1 -->|No| G1[/"Print BX"/] --> X1(["Exit"])
+</pre></figure></div></div><div class="explain"><p>Each SHR pushes one bit into CF; JNC skips the INC when that bit was 0. With 16 bits the count can reach 16, so for counts above 9 print BX with the multi-digit method.</p></div></section>
+
+<h2 id="reverse-the-bit-pattern-of-a-register">Reverse the bit pattern of a register</h2>
+<section class="example" id="p52"><h3>Reverse AX into BX using SHR and RCL <span class="tag">Class</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AX, 0000000001101001b   ; example
+    MOV CX, 16          ; 16 bits
+    MOV BX, 0           ; result starts at 0
+REVERSE_BIT:
+    SHR AX, 1           ; LSB of AX -&gt; CF
+    RCL BX, 1           ; CF -&gt; LSB of BX, BX moves left
+    LOOP REVERSE_BIT
+    MOV AX, BX          ; AX = 1001011000000000b
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = value, CX = 16, BX = 0"] --> C1["SHR AX,1 (LSB → CF)"] --> D1["RCL BX,1 (CF → LSB of BX)"]
+D1 --> E1{"CX = CX − 1 ≠ 0?"}
+E1 -->|Yes| C1
+E1 -->|No| F1(["AX = BX (reversed)"])
+</pre></figure></div></div><div class="explain"><p>The bits leave AX from the right and enter BX from the right while BX moves left, so the first bit out ends up at the far left. For an 8-bit register use AL, BL and CX = 8 (class version: SHL AL and RCR BL).</p></div></section>
+
+<div class="navbtns"><a href="logic.html">❮ Previous</a><span></span><a href="string-instr.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

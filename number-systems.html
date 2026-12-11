@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Systems | 8086 Assembly Tutorial</title>
+<meta name="description" content="Binary, decimal and hexadecimal, conversions, and which values fit in which register.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html" class="active">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Number Systems</h1><p class="lead">Binary, decimal and hexadecimal, conversions, and which values fit in which register.</p>
+<div class="navbtns"><a href="structure.html">❮ Previous</a><span></span><a href="names.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#why-hexadecimal">Why hexadecimal?</a></li><li><a href="#binary-hexadecimal">Binary ↔ hexadecimal</a></li><li><a href="#hexadecimal-decimal">Hexadecimal → decimal</a></li><li><a href="#decimal-binary-and-hex">Decimal → binary (and → hex)</a></li><li><a href="#which-register-can-hold-a-value">Which register can hold a value?</a></li><li><a href="#signed-numbers-and-data-sizes">Signed numbers and data sizes</a></li></ol></nav>
+
+<h2 id="why-hexadecimal">Why hexadecimal?</h2>
+<p>Inside the 8086 everything is binary, but long binary numbers are hard to read. Hexadecimal (base 16) is a short way to
+write binary: <b>one hex digit is exactly 4 bits</b>, because 16 = 2<sup>4</sup>. That is why assembly code is written in hex.</p>
+<div class="tbl"><table class=""><tr><th>Hex</th><th>Binary</th><th>Dec</th><th>Hex</th><th>Binary</th><th>Dec</th></tr><tr><td>0</td><td>0000</td><td>0</td><td>8</td><td>1000</td><td>8</td></tr><tr><td>1</td><td>0001</td><td>1</td><td>9</td><td>1001</td><td>9</td></tr><tr><td>2</td><td>0010</td><td>2</td><td>A</td><td>1010</td><td>10</td></tr><tr><td>3</td><td>0011</td><td>3</td><td>B</td><td>1011</td><td>11</td></tr><tr><td>4</td><td>0100</td><td>4</td><td>C</td><td>1100</td><td>12</td></tr><tr><td>5</td><td>0101</td><td>5</td><td>D</td><td>1101</td><td>13</td></tr><tr><td>6</td><td>0110</td><td>6</td><td>E</td><td>1110</td><td>14</td></tr><tr><td>7</td><td>0111</td><td>7</td><td>F</td><td>1111</td><td>15</td></tr></table></div>
+
+<h2 id="binary-hexadecimal">Binary ↔ hexadecimal</h2>
+<p>Group the bits in fours from the right and replace each group with its hex digit (or the other way round).</p>
+<div class="codebox"><div class="code-h"><span>Examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>1234H = 0001 0010 0011 0100     ; 4 hex digits = 16 bits
+ACH   = 1010 1100               ; 2 hex digits = 8 bits
+0110 1001b = 69H</code></pre></div>
+
+<h2 id="hexadecimal-decimal">Hexadecimal → decimal</h2>
+<p>Multiply each digit by its place value (16<sup>0</sup>, 16<sup>1</sup>, 16<sup>2</sup>, … from the right) and add.</p>
+<div class="codebox"><div class="code-h"><span>Example</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>2AH = 2 × 16¹ + A × 16⁰
+    = 2 × 16  + 10 × 1  = 42</code></pre></div>
+
+<h2 id="decimal-binary-and-hex">Decimal → binary (and → hex)</h2>
+<p>Divide by 2 repeatedly and write down the remainders; read them from the <b>bottom up</b>. For hex, divide by 16 instead.</p>
+<div class="codebox"><div class="code-h"><span>Examples from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>42 ÷ 2 = 21  r 0          50 ÷ 2 = 25  r 0
+21 ÷ 2 = 10  r 1          25 ÷ 2 = 12  r 1
+10 ÷ 2 =  5  r 0          12 ÷ 2 =  6  r 0
+ 5 ÷ 2 =  2  r 1           6 ÷ 2 =  3  r 0
+ 2 ÷ 2 =  1  r 0           3 ÷ 2 =  1  r 1
+ 1 ÷ 2 =  0  r 1           1 ÷ 2 =  0  r 1
+(42)₁₀ = (101010)₂        (50)₁₀ = (110010)₂</code></pre></div>
+<div class="demo" data-demo="numconv"></div>
+<div class="callout key"><b>Key idea:</b> The same 'divide and read the remainders backwards' idea is how a program prints a multi-digit number: divide by 10 and use the stack to reverse the digits. See <a href='programs.html#print-a-multi-digit-number'>Complete Programs</a>.</div>
+
+<h2 id="which-register-can-hold-a-value">Which register can hold a value?</h2>
+<div class="tbl"><table class=""><tr><th>Value</th><th>Bits needed</th><th>Fits in</th></tr><tr><td>12H</td><td>8 (2 hex digits)</td><td>8-bit: AL, AH, BL, BH, CL, CH, DL, DH (and 16-bit, as 0012H)</td></tr><tr><td>1234H</td><td>16 (4 hex digits)</td><td>16-bit only: AX, BX, CX, DX, SI, DI…</td></tr></table></div>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Possible?</th><th>Why</th></tr><tr><td><code>MOV AX, 1234H</code></td><td>Yes</td><td>16-bit value, 16-bit register</td></tr><tr><td><code>MOV AX, 12H</code></td><td>Yes</td><td>AX becomes 0012H</td></tr><tr><td><code>MOV AH, 12H</code></td><td>Yes</td><td>8-bit value, 8-bit register</td></tr><tr><td><code>MOV AH, 1234H</code></td><td>No</td><td>a 16-bit value does not fit in 8 bits</td></tr></table></div>
+
+<h2 id="signed-numbers-and-data-sizes">Signed numbers and data sizes</h2>
+<p>Signed numbers use <b>two's complement</b>: the MSB is the sign (1 = negative). To negate, invert all bits and add 1
+(that is what <code>NEG</code> does). Example: −5 = NOT(0000 0101) + 1 = 1111 1011 = FBH.</p>
+<div class="tbl"><table class=""><tr><th>Unsigned range</th><th>Signed range</th><th>Bits</th><th>Bytes</th><th>Directive</th></tr><tr><td>0 to 255</td><td>−128 to +127</td><td>8</td><td>1</td><td>DB</td></tr><tr><td>0 to 65,535</td><td>−32,768 to +32,767</td><td>16</td><td>2</td><td>DW</td></tr><tr><td>0 to 4,294,967,295</td><td>−2<sup>31</sup> to 2<sup>31</sup>−1</td><td>32</td><td>4</td><td>DD</td></tr></table></div>
+<div class="callout warn"><b>Watch out:</b> <code>NUM DB 257</code> is invalid: 257 needs 9 bits, more than a byte. <code>NUM DW 257</code> is valid.</div>
+
+<div class="navbtns"><a href="structure.html">❮ Previous</a><span></span><a href="names.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

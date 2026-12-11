@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stack and I/O Ports | 8086 Assembly Tutorial</title>
+<meta name="description" content="PUSH, POP, LIFO, the stack pointer, IN and OUT.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html" class="active">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>The Stack and I/O Ports</h1><p class="lead">PUSH, POP, LIFO, the stack pointer, IN and OUT.</p>
+<div class="navbtns"><a href="muldiv.html">❮ Previous</a><span></span><a href="jumps.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#what-is-the-stack">What is the stack?</a></li><li><a href="#why-does-sp-change-by-2">Why does SP change by 2?</a></li><li><a href="#where-a-pushed-word-goes-in-memory">Where a pushed word goes in memory</a></li><li><a href="#full-lifo-trace">Full LIFO trace</a></li><li><a href="#tracing-sp-past-question">Tracing SP (past question)</a></li><li><a href="#example-reverse-a-string-with-the-stack">Example: reverse a string with the stack</a></li><li><a href="#i-o-ports-in-and-out">I/O ports: IN and OUT</a></li></ol></nav>
+
+<h2 id="what-is-the-stack">What is the stack?</h2>
+<p>The stack is an area of memory in the <b>stack segment (SS)</b> used to store data temporarily. The top of the stack is
+pointed to by <b>SP</b>. The stack works as <b>LIFO</b>: the <b>last value pushed is the first value popped</b>.</p>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Effect</th></tr><tr><td><code>PUSH AX</code></td><td>SP = SP − 2, then copy AX to the stack top</td></tr><tr><td><code>POP BX</code></td><td>copy the stack top into BX, then SP = SP + 2</td></tr><tr><td><code>PUSHF / POPF</code></td><td>push / pop the FLAGS register</td></tr></table></div>
+<figure class="diagram"><svg viewBox="0 0 720 345" style="max-width:936px;margin:0 auto" role="img" aria-label="The stack grows downward: SP moves by 2 bytes each time" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="10" width="150" height="46" rx="6" class="d-head"/><text x="95.0" y="37.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">Start</text><rect x="45" y="220" width="100" height="40" rx="6" class="d-empty"/><rect x="45" y="176" width="100" height="40" rx="6" class="d-empty"/><rect x="45" y="132" width="100" height="40" rx="6" class="d-empty"/><text x="95" y="300" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">SP = 0100H</text><rect x="195" y="10" width="150" height="46" rx="6" class="d-head"/><text x="270.0" y="29.75" font-size="13" text-anchor="middle" class="d-t" font-weight="700">PUSH AX</text><text x="270.0" y="45.349999999999994" font-size="13" text-anchor="middle" class="d-t" font-weight="700">(AX=1111H)</text><rect x="220" y="220" width="100" height="40" rx="6" class="d-acc"/><text x="270.0" y="244.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">1111H</text><rect x="220" y="176" width="100" height="40" rx="6" class="d-empty"/><rect x="220" y="132" width="100" height="40" rx="6" class="d-empty"/><line x1="345" y1="240" x2="323" y2="240" class="d-arrow" marker-end="url(#ah)"/><text x="270" y="300" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">SP = 00FEH</text><rect x="370" y="10" width="150" height="46" rx="6" class="d-head"/><text x="445.0" y="29.75" font-size="13" text-anchor="middle" class="d-t" font-weight="700">PUSH BX</text><text x="445.0" y="45.349999999999994" font-size="13" text-anchor="middle" class="d-t" font-weight="700">(BX=2222H)</text><rect x="395" y="220" width="100" height="40" rx="6" class="d-acc"/><text x="445.0" y="244.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">1111H</text><rect x="395" y="176" width="100" height="40" rx="6" class="d-acc"/><text x="445.0" y="200.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">2222H</text><rect x="395" y="132" width="100" height="40" rx="6" class="d-empty"/><line x1="520" y1="196" x2="498" y2="196" class="d-arrow" marker-end="url(#ah)"/><text x="445" y="300" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">SP = 00FCH</text><rect x="545" y="10" width="150" height="46" rx="6" class="d-head"/><text x="620.0" y="37.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">POP CX</text><rect x="570" y="220" width="100" height="40" rx="6" class="d-acc"/><text x="620.0" y="244.9" font-size="14" text-anchor="middle" class="d-t" font-weight="700">1111H</text><rect x="570" y="176" width="100" height="40" rx="6" class="d-empty"/><rect x="570" y="132" width="100" height="40" rx="6" class="d-empty"/><line x1="695" y1="240" x2="673" y2="240" class="d-arrow" marker-end="url(#ah)"/><text x="620" y="300" font-size="13.5" text-anchor="middle" class="d-t" font-weight="700">SP = 00FEH</text><text x="370" y="330" font-size="12.5" text-anchor="middle" class="d-muted">PUSH: SP = SP − 2, then store the word.   POP: read the word, then SP = SP + 2.   Last In, First Out.</text><text x="700" y="280" font-size="12.5" text-anchor="end" class="d-muted">CX = 2222H</text></svg><figcaption>The stack grows downward: SP moves by 2 bytes each time</figcaption></figure>
+
+<h2 id="why-does-sp-change-by-2">Why does SP change by 2?</h2>
+<p>PUSH and POP always work on <b>16-bit (2-byte)</b> values. Each PUSH reserves 2 bytes of memory, so SP goes <b>down by 2</b>;
+each POP releases 2 bytes, so SP goes <b>up by 2</b>. <code>PUSH AL</code> is invalid for the same reason.</p>
+<div class="demo" data-demo="stack"></div>
+<div class="codebox"><div class="code-h"><span>Simple example</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 1234H     ; AX = 1234H
+PUSH AX           ; stack top = 1234H
+POP BX            ; BX = 1234H, stack is empty again</code></pre></div>
+
+
+<h2 id="where-a-pushed-word-goes-in-memory">Where a pushed word goes in memory</h2>
+<p>PUSH first lowers SP by 2, then stores the word little-endian: <b>low byte at SS:SP</b>, <b>high byte at SS:SP+1</b>.</p>
+<div class="codebox"><div class="code-h"><span>Example from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; SP = 1000H at the start, BX = 2050H
+PUSH BX            ; SP = 0FFEH
+                   ; SS:0FFEH = 50H (BL), SS:0FFFH = 20H (BH)
+POP CX             ; CL = [0FFEH] = 50H, CH = [0FFFH] = 20H -&gt; CX = 2050H
+                   ; SP = 1000H again</code></pre></div>
+
+<h2 id="full-lifo-trace">Full LIFO trace</h2>
+<section class="example" id="p69"><h3>Push three registers, pop them back <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 1111H      ; SP = 0100H
+MOV BX, 2222H
+MOV CX, 3333H
+PUSH AX            ; SP = 00FEH  stack: 1111
+PUSH BX            ; SP = 00FCH  stack: 1111 2222
+PUSH CX            ; SP = 00FAH  stack: 1111 2222 3333 (top)
+POP DX             ; DX = 3333H, SP = 00FCH
+POP DX             ; DX = 2222H, SP = 00FEH
+POP DX             ; DX = 1111H, SP = 0100H (stack empty)</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start, SP = 0100H"]) --> B1["PUSH AX, BX, CX<br/>SP = 00FAH"] --> C1["POP DX → 3333H"] --> D1["POP DX → 2222H"] --> E1["POP DX → 1111H<br/>SP = 0100H"] --> X1(["Stack empty"])
+</pre></figure></div></div><div class="explain"><p>The last value pushed (3333H) comes out first.</p></div></section>
+<div class="callout warn"><b>Watch out:</b> <b>Stack underflow:</b> popping when nothing is left on the stack. It reads whatever is in memory there and moves SP past the stack area, so the program misbehaves.</div>
+<div class="callout key"><b>Key idea:</b> PUSH and POP do not accept immediate values on the 8086 (<code>PUSH 1234H</code> is invalid) and work only with 16-bit operands (<code>PUSH AL</code> is invalid).</div>
+
+<h2 id="tracing-sp-past-question">Tracing SP (past question)</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>SP after</th><th>Stack top</th></tr><tr><td>(start)</td><td>0100H</td><td>–</td></tr><tr><td><code>PUSH AX</code></td><td>00FEH</td><td>AX</td></tr><tr><td><code>PUSH BX</code></td><td>00FCH</td><td>BX</td></tr><tr><td><code>POP CX</code></td><td>00FEH</td><td>AX (CX gets old BX)</td></tr><tr><td><code>PUSHF</code></td><td>00FCH</td><td>FLAGS</td></tr><tr><td><code>POPF</code></td><td>00FEH</td><td>AX</td></tr></table></div>
+<div class="callout tip"><b>Exam tip:</b> Asked in 2017 and 2022: always state that SP decreases by 2 on PUSH and increases by 2 on POP.</div>
+
+<h2 id="example-reverse-a-string-with-the-stack">Example: reverse a string with the stack</h2>
+<section class="example" id="p34"><h3>Read characters until Enter, print them in reverse <span class="tag">Class / Assignment 1</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'ENTER A STRING: $'
+    MSG2 DB 0DH, 0AH, 'REVERSED: $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+
+    MOV CX, 0          ; character counter
+READ:
+    MOV AH, 01H
+    INT 21H
+    CMP AL, 0DH        ; Enter pressed?
+    JE  SHOW
+    PUSH AX            ; push the character (PUSH needs 16 bits)
+    INC CX
+    JMP READ
+
+SHOW:
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+    JCXZ DONE          ; nothing was typed
+    MOV AH, 02H
+OUTP:
+    POP DX             ; last character typed comes out first
+    INT 21H            ; prints DL
+    LOOP OUTP
+DONE:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>ENTER A STRING: SUST
+REVERSED: TSUS</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Print prompt"/] --> C1["CX = 0"] --> R1[/"Read char → AL"/]
+R1 --> Q1{"AL = Enter?"}
+Q1 -->|No| P1["PUSH AX, CX = CX + 1"] --> R1
+Q1 -->|Yes| S1[/"Print 'REVERSED:'"/] --> Z1{"CX = 0?"}
+Z1 -->|Yes| X1(["Exit"])
+Z1 -->|No| O1["POP DX"] --> O2[/"Display DL"/] --> L1{"CX = CX − 1<br/>CX ≠ 0?"}
+L1 -->|Yes| O1
+L1 -->|No| X1
+</pre></figure></div></div></section>
+
+<h2 id="i-o-ports-in-and-out">I/O ports: IN and OUT</h2>
+<p>Hardware devices talk to the CPU through <b>I/O ports</b>. <code>IN</code> moves data from a port to the CPU,
+<code>OUT</code> from the CPU to a port. They can only use <b>AL or AX</b>.</p>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Valid?</th><th>Why</th></tr><tr><td><code>IN AL, 60H</code></td><td>Valid</td><td>8-bit port number given directly (00–FFH)</td></tr><tr><td><code>IN AX, 60H</code></td><td>Valid</td><td>16-bit data from port 60H</td></tr><tr><td><code>IN AX, DX</code></td><td>Valid</td><td>port number in DX (0000–FFFFH)</td></tr><tr><td><code>IN AX, BX</code></td><td>Invalid</td><td>the port address can only be in DX</td></tr><tr><td><code>OUT 60H, AL</code></td><td>Valid</td><td>send AL to port 60H</td></tr><tr><td><code>OUT 60H, BL</code></td><td>Invalid</td><td>only AL or AX can be sent</td></tr></table></div>
+
+<div class="navbtns"><a href="muldiv.html">❮ Previous</a><span></span><a href="jumps.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

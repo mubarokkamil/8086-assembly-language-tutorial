@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arithmetic Instructions | 8086 Assembly Tutorial</title>
+<meta name="description" content="ADD, ADC, SUB, SBB, INC, DEC, NEG, CMP and the flags they set.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html" class="active">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Arithmetic Instructions</h1><p class="lead">ADD, ADC, SUB, SBB, INC, DEC, NEG, CMP and the flags they set.</p>
+<div class="navbtns"><a href="mov.html">❮ Previous</a><span></span><a href="muldiv.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#add-sub-inc-dec-neg">ADD, SUB, INC, DEC, NEG</a></li><li><a href="#what-happens-on-overflow">What happens on overflow?</a></li><li><a href="#tracing-a-program-step-by-step">Tracing a program step by step</a></li><li><a href="#the-status-flags-one-by-one">The status flags one by one</a></li><li><a href="#adc-and-sbb-using-the-carry">ADC and SBB: using the carry</a></li><li><a href="#cmp-compare">CMP: compare</a></li><li><a href="#carry-flag-instructions">Carry flag instructions</a></li><li><a href="#translating-expressions-only-mov-add-sub-inc-dec-neg">Translating expressions (only MOV, ADD, SUB, INC, DEC, NEG)</a></li><li><a href="#bcd-and-ascii-adjust-short-note">BCD and ASCII adjust (short note)</a></li></ol></nav>
+
+<h2 id="add-sub-inc-dec-neg">ADD, SUB, INC, DEC, NEG</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Meaning</th><th>Example</th></tr><tr><td><code>ADD dst, src</code></td><td>dst = dst + src</td><td><code>ADD AX, BX  ; AX = AX + BX</code></td></tr><tr><td><code>SUB dst, src</code></td><td>dst = dst − src</td><td><code>SUB AX, BX  ; AX = AX − BX</code></td></tr><tr><td><code>INC dst</code></td><td>dst = dst + 1 (CF not changed)</td><td><code>INC AX</code></td></tr><tr><td><code>DEC dst</code></td><td>dst = dst − 1 (CF not changed)</td><td><code>DEC AX</code></td></tr><tr><td><code>NEG dst</code></td><td>dst = 0 − dst (two's complement)</td><td><code>NEG AX</code></td></tr></table></div>
+<p>The result always goes into the <b>destination</b>. The same rules as MOV apply: same size, no memory-to-memory.</p>
+
+<h2 id="what-happens-on-overflow">What happens on overflow?</h2>
+<div class="codebox"><div class="code-h"><span>Carry example</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, 0FFH
+ADD AL, 01H       ; FFH + 01H = 100H, but AL holds only 8 bits
+                  ; AL = 00H and CF = 1 (the 9th bit goes into the carry flag)</code></pre></div>
+<div class="demo" data-demo="flags"></div>
+
+
+<h2 id="tracing-a-program-step-by-step">Tracing a program step by step</h2>
+<section class="example" id="p68"><h3>ADD, INC, SUB and DEC together <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MAIN PROC
+    MOV AX, 1234H      ; AX = 1234H
+    MOV BX, 0100H      ; BX = 0100H
+    ADD AX, BX         ; AX = 1234H + 0100H = 1334H
+    INC AX             ; AX = 1335H
+    SUB AX, 0234H      ; AX = 1335H - 0234H = 1101H
+    DEC AX             ; AX = 1100H
+    MOV AH, 4CH        ; AH = 4CH -&gt; AX = 4C00H
+    INT 21H
+MAIN ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 1234H, BX = 0100H"] --> C1["AX = AX + BX = 1334H"] --> D1["AX + 1 = 1335H"]
+D1 --> E1["AX − 0234H = 1101H"] --> F1["AX − 1 = 1100H"] --> X1(["Exit"])
+</pre></figure></div></div></section>
+<p>In <code>ADD AX, BX</code> only the destination changes: AX gets the sum, BX stays 0100H.</p>
+
+<h2 id="the-status-flags-one-by-one">The status flags one by one</h2>
+<h3>Zero flag (ZF)</h3>
+<div class="codebox"><div class="code-h"><span>ZF = 1 only when the result is zero</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 0005H
+SUB AX, 0005H      ; AX = 0000H  -&gt; ZF = 1
+
+MOV AX, 0005H
+SUB AX, 0003H      ; AX = 0002H  -&gt; ZF = 0</code></pre></div>
+<div class="callout warn"><b>Watch out:</b> <b>Correction to the class note:</b> the ZF example writes the second line as <code>MOV AX,0003H</code>. MOV never changes flags; it must be <code>SUB AX,0003H</code>.</div>
+<h3>Carry flag (CF)</h3>
+<div class="codebox"><div class="code-h"><span>Same numbers, different register size</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, 0FFH
+ADD AL, 01H        ; FFH + 01H = 100H: AL keeps 00H, the 9th bit goes to CF
+                   ; CF = 1, ZF = 1 (AL = 00H)
+
+MOV AX, 00FFH
+ADD AX, 0001H      ; AX = 0100H fits in 16 bits -&gt; CF = 0
+
+MOV AL, 0FFH
+ADD AL, 02H        ; FFH + 02H = 101H -&gt; AL = 01H, CF = 1, ZF = 0</code></pre></div>
+<h3>Sign flag (SF)</h3>
+<p>SF is a copy of the <b>MSB</b> of the result: bit 7 for a byte, bit 15 for a word.</p>
+<div class="codebox"><div class="code-h"><span>Examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>AL = 0000 0101b   -&gt; MSB = 0 -&gt; SF = 0
+AL = 1000 0101b   -&gt; MSB = 1 -&gt; SF = 1</code></pre></div>
+<h3>Overflow flag (OF)</h3>
+<p>OF asks: did a <b>signed</b> result fall outside its range (−128..+127 for 8 bits, −32,768..+32,767 for 16 bits)?
+It is set when <b>positive + positive gives negative</b> or <b>negative + negative gives positive</b>.</p>
+<div class="codebox"><div class="code-h"><span>Example</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, 7FH        ; +127
+ADD AL, 01H        ; expected +128, but 1000 0000b = -128 as a signed byte
+                   ; OF = 1 (and SF = 1, CF = 0)</code></pre></div>
+
+<h2 id="adc-and-sbb-using-the-carry">ADC and SBB: using the carry</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Meaning</th></tr><tr><td><code>ADC AX, BX</code></td><td>AX = AX + BX + CF (add with carry)</td></tr><tr><td><code>SBB AX, BX</code></td><td>AX = AX − BX − CF (subtract with borrow)</td></tr></table></div>
+<p>ADC and SBB let you work with numbers wider than 16 bits: add the low words with ADD, then the high words with ADC.</p>
+<section class="example" id="p20"><h3>32-bit addition with ADD and ADC</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; DX:AX = DX:AX + CX:BX
+ADD AX, BX        ; add low words, CF = carry out
+ADC DX, CX        ; add high words plus that carry</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A(["Start"]) --> B["AX = AX + BX<br/>(CF = carry)"]
+B --> C["DX = DX + CX + CF"]
+C --> D(["DX:AX = 32-bit sum"])
+</pre></figure></div></div></section>
+
+<h2 id="cmp-compare">CMP: compare</h2>
+<p><code>CMP AX, BX</code> computes AX − BX <b>only to set the flags</b>; AX and BX stay unchanged. A conditional jump then reads the flags.</p>
+<div class="tbl"><table class=""><tr><th>Result of AX − BX</th><th>Flags</th><th>Meaning</th></tr><tr><td>= 0</td><td>ZF = 1</td><td>AX = BX</td></tr><tr><td>≠ 0</td><td>ZF = 0</td><td>AX ≠ BX</td></tr><tr><td>needs a borrow</td><td>CF = 1</td><td>AX &lt; BX (unsigned)</td></tr><tr><td>no borrow</td><td>CF = 0</td><td>AX ≥ BX (unsigned)</td></tr></table></div>
+
+<h2 id="carry-flag-instructions">Carry flag instructions</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Effect</th></tr><tr><td><code>CLC</code></td><td>CF = 0</td></tr><tr><td><code>STC</code></td><td>CF = 1</td></tr><tr><td><code>CMC</code></td><td>CF = NOT CF</td></tr></table></div>
+
+<h2 id="translating-expressions-only-mov-add-sub-inc-dec-neg">Translating expressions (only MOV, ADD, SUB, INC, DEC, NEG)</h2>
+<p>A, B and C are word variables. Memory-to-memory is not allowed, so each expression goes through AX.</p>
+<section class="example" id="p21"><h3>A = B − A <span class="tag">2023, 2024, TT2</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, B       ; AX = B
+SUB AX, A       ; AX = B − A
+MOV A, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = B"] --> C1["AX = AX − A"] --> D1(["A = AX"])
+</pre></figure></div></div></section>
+<section class="example" id="p22"><h3>A = −(A + 1)</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+INC AX          ; AX = A + 1
+NEG AX          ; AX = −(A + 1)
+MOV A, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A"] --> C1["AX = AX + 1"] --> D1["AX = −AX"] --> E1(["A = AX"])
+</pre></figure></div></div></section>
+<section class="example" id="p23"><h3>C = A + B</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+ADD AX, B
+MOV C, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A"] --> C1["AX = AX + B"] --> D1(["C = AX"])
+</pre></figure></div></div></section>
+<section class="example" id="p24"><h3>C = 3 × B + 7 (without MUL)</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, B
+ADD AX, B       ; 2B
+ADD AX, B       ; 3B
+ADD AX, 7       ; 3B + 7
+MOV C, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = B"] --> C1["AX = AX + B<br/>AX = AX + B"] --> D1["AX = AX + 7"] --> E1(["C = AX"])
+</pre></figure></div></div></section>
+<section class="example" id="p25"><h3>A = B − A − 1</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, B
+SUB AX, A
+DEC AX
+MOV A, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = B"] --> C1["AX = AX − A"] --> D1["AX = AX − 1"] --> E1(["A = AX"])
+</pre></figure></div></div></section>
+
+<h2 id="bcd-and-ascii-adjust-short-note">BCD and ASCII adjust (short note)</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Use</th></tr><tr><td><code>AAA</code></td><td>after ADD of two unpacked BCD/ASCII digits: makes AL a valid digit, carry into AH</td></tr><tr><td><code>AAS</code></td><td>after SUB of two ASCII digits</td></tr><tr><td><code>DAA</code></td><td>after ADD of two packed BCD bytes: corrects AL to packed BCD</td></tr><tr><td><code>DAS</code></td><td>after SUB of packed BCD bytes</td></tr></table></div>
+<div class="codebox"><div class="code-h"><span>Examples</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, '9'      ; 39H
+ADD AL, '5'      ; 39H + 35H = 6EH
+AAA              ; AL = 04H, AH = AH + 1, CF = AF = 1   (9 + 5 = 14)
+
+MOV AL, 38H      ; packed BCD 38
+ADD AL, 45H      ; 7DH (not valid BCD)
+DAA              ; AL = 83H (38 + 45 = 83)</code></pre></div>
+
+<div class="navbtns"><a href="mov.html">❮ Previous</a><span></span><a href="muldiv.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

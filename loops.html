@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loops: LOOP and JCXZ | 8086 Assembly Tutorial</title>
+<meta name="description" content="Counting loops with CX, the JCXZ guard and nested loops.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html" class="active">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Loops: LOOP and JCXZ</h1><p class="lead">Counting loops with CX, the JCXZ guard and nested loops.</p>
+<div class="navbtns"><a href="structures.html">❮ Previous</a><span></span><a href="procedures.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#the-loop-instruction">The LOOP instruction</a></li><li><a href="#example-display-50-times">Example: display '*' 50 times</a></li><li><a href="#counting-up-and-custom-steps">Counting up and custom steps</a></li><li><a href="#rep-vs-loop">REP vs LOOP</a></li><li><a href="#example-print-0123456789">Example: print 0123456789</a></li><li><a href="#nested-loops-n-n-square-of-stars">Nested loops: n × n square of stars</a></li></ol></nav>
+
+<h2 id="the-loop-instruction">The LOOP instruction</h2>
+<div class="syntax"><code>LOOP target_label</code></div>
+<p><code>LOOP</code> works with CX as a counter. Each time it runs:</p>
+<ol><li>it <b>decrements CX by 1</b> automatically (CX = CX − 1);</li>
+<li>if <b>CX ≠ 0</b> it jumps back to the label; if <b>CX = 0</b> the loop ends and execution continues below.</li></ol>
+<p>So set <code>CX</code> to the number of repetitions <b>before</b> the loop.</p>
+<div class="demo" data-demo="loop"></div>
+
+<h2 id="example-display-50-times">Example: display '*' 50 times</h2>
+<section class="example" id="p43"><h3>Using LOOP <span class="tag">Class / Assignment 1</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV CX, 50          ; counter
+MY_LOOP:
+    MOV AH, 02H
+    MOV DL, '*'         ; display '*'
+    INT 21H
+    LOOP MY_LOOP        ; CX = CX - 1, repeat while CX != 0
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>**************************************************</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["CX = 50"] --> C1[/"Display '*'"/] --> D1["CX = CX − 1"] --> E1{"CX ≠ 0?"}
+E1 -->|Yes| C1
+E1 -->|No| F1(["Exit"])
+</pre></figure></div></div></section>
+
+<section class="example" id="p44"><h3>Without LOOP (DEC + JNZ), with a JCXZ guard</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV CX, 50
+    JCXZ EXIT_LOOP      ; skip everything if CX = 0
+FOR_LOOP:
+    MOV AH, 02H
+    MOV DL, '*'
+    INT 21H
+    DEC CX              ; CX = CX - 1
+    JNZ FOR_LOOP        ; repeat while CX != 0
+EXIT_LOOP:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["CX = 50"] --> Z1{"CX = 0?"}
+Z1 -->|Yes| F1(["Exit"])
+Z1 -->|No| C1[/"Display '*'"/] --> D1["CX = CX − 1"] --> E1{"CX ≠ 0?"}
+E1 -->|Yes| C1
+E1 -->|No| F1
+</pre></figure></div></div></section>
+<div class="callout warn"><b>Watch out:</b> If CX = 0 when the loop starts and there is no JCXZ, the first LOOP makes CX = 0 − 1 = FFFFH, so the loop runs <b>65,536</b> times by accident. Put <code>JCXZ</code> before the loop whenever CX might be 0.</div>
+
+
+<h2 id="counting-up-and-custom-steps">Counting up and custom steps</h2>
+<p>LOOP always counts CX down by 1. To count <b>up</b> (0 to N−1) or in steps other than 1, use CMP and a jump.</p>
+<section class="example" id="p73"><h3>Counting up: CX = 0, 1, 2, 3, 4 <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>    MOV CX, 0
+FOR_LOOP:
+    CMP CX, 5
+    JGE END_LOOP        ; stop when CX &gt;= 5
+    ; --- loop body ---
+    INC CX              ; CX = CX + 1
+    JMP FOR_LOOP
+END_LOOP:</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["CX = 0"] --> C1{"CX ≥ 5?"}
+C1 -->|Yes| X1(["End"])
+C1 -->|No| D1["loop body"] --> E1["CX = CX + 1"] --> C1
+</pre></figure></div></div></section>
+<section class="example" id="p74"><h3>Custom step: SI = 0, 2, 4, 6, 8 <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>    XOR SI, SI          ; SI = 0
+    MOV CX, 10          ; limit
+FOR_EVEN:
+    CMP SI, CX
+    JAE END_EVEN        ; stop when SI &gt;= 10
+    ; --- loop body (use SI) ---
+    ADD SI, 2           ; step of 2, e.g. walking a word array
+    JMP FOR_EVEN
+END_EVEN:</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["SI = 0, CX = 10"] --> C1{"SI ≥ CX?"}
+C1 -->|Yes| X1(["End"])
+C1 -->|No| D1["loop body"] --> E1["SI = SI + 2"] --> C1
+</pre></figure></div></div></section>
+<div class="callout note"><b>Note:</b> On a real 8086, <code>DEC CX / JNZ</code> often runs faster than <code>LOOP</code>, so it is preferred for long loops. In exams either is fine.</div>
+
+<h2 id="rep-vs-loop">REP vs LOOP</h2>
+<div class="tbl"><table class=""><tr><th>REP</th><th>LOOP</th></tr><tr><td>a prefix used only with string instructions (REP MOVSB)</td><td>a full instruction that jumps to any label</td></tr><tr><td>repeats a single instruction CX times</td><td>repeats a whole block of instructions</td></tr><tr><td>checks CX before each repetition (CX = 0: nothing happens)</td><td>decrements CX first, then checks it</td></tr><tr><td>no label needed</td><td>needs a target label within −128..+127 bytes</td></tr></table></div>
+
+<h2 id="example-print-0123456789">Example: print 0123456789</h2>
+<section class="example" id="p45"><h3>Count from 0 to 9 using CMP/JAE</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV CX, 0
+PRINT:
+    CMP CX, 10
+    JAE END_            ; stop when CX &gt;= 10
+    MOV DL, CL          ; move CL to DL for printing
+    ADD DL, 30H         ; convert to ASCII
+    MOV AH, 02H
+    INT 21H
+    INC CX
+    JMP PRINT
+END_:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>0123456789</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["CX = 0"] --> C1{"CX ≥ 10?"}
+C1 -->|Yes| X1(["Exit"])
+C1 -->|No| D1["DL = CL + 30H"] --> E1[/"Display DL"/] --> F1["CX = CX + 1"] --> C1
+</pre></figure></div></div></section>
+
+<h2 id="nested-loops-n-n-square-of-stars">Nested loops: n × n square of stars</h2>
+<section class="example" id="p46"><h3>Read n (1–9) and display an n × n square of '*' <span class="tag">2018</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AH, 07H          ; read n without echo
+    INT 21H
+    SUB AL, 30H          ; ASCII -&gt; number
+    MOV BL, AL           ; BL = n (number of rows)
+    MOV BH, AL           ; BH = n (stars per row)
+ROW:
+    MOV CL, BH
+    MOV CH, 0            ; CX = n
+COL:
+    MOV DL, '*'
+    MOV AH, 02H
+    INT 21H
+    LOOP COL             ; n stars on this row
+    MOV DL, 0DH          ; new line
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+    DEC BL
+    JNZ ROW              ; next row until n rows are done
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>***
+***
+***   (for n = 3)</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read n"/] --> C1["BL = n rows, BH = n"] --> D1["CX = n"]
+D1 --> E1[/"Display '*'"/] --> F1{"CX = CX − 1 ≠ 0?"}
+F1 -->|Yes| E1
+F1 -->|No| G1[/"New line"/] --> H1{"BL = BL − 1 ≠ 0?"}
+H1 -->|Yes| D1
+H1 -->|No| X1(["Exit"])
+</pre></figure></div></div></section>
+
+<div class="navbtns"><a href="structures.html">❮ Previous</a><span></span><a href="procedures.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procedures: CALL and RET | 8086 Assembly Tutorial</title>
+<meta name="description" content="Reusable code blocks and how the stack remembers where to return.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html" class="active">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Procedures: CALL and RET</h1><p class="lead">Reusable code blocks and how the stack remembers where to return.</p>
+<div class="navbtns"><a href="loops.html">❮ Previous</a><span></span><a href="logic.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#what-is-a-procedure">What is a procedure?</a></li><li><a href="#why-use-procedures">Why use procedures?</a></li><li><a href="#general-syntax">General syntax</a></li><li><a href="#example-display-ab-using-call-and-ret">Example: display 'AB' using CALL and RET</a></li><li><a href="#calling-a-procedure-several-times">Calling a procedure several times</a></li><li><a href="#common-procedure-mistakes">Common procedure mistakes</a></li><li><a href="#good-habits">Good habits</a></li></ol></nav>
+
+<h2 id="what-is-a-procedure">What is a procedure?</h2>
+<p>A procedure is a reusable block of code, like a function. <code>CALL</code> jumps to it and saves the <b>return address</b>
+(the address of the next instruction) on the stack; <code>RET</code> pops that address back into IP so execution continues
+after the CALL.</p>
+<div class="tbl"><table class=""><tr><th>Step</th><th>What happens</th></tr><tr><td>CALL DISPLAY</td><td>PUSH IP of the next instruction (SP − 2), then IP = address of DISPLAY</td></tr><tr><td>… procedure body runs …</td><td></td></tr><tr><td>RET</td><td>POP the saved address into IP (SP + 2): back to the caller</td></tr></table></div>
+
+
+<h2 id="why-use-procedures">Why use procedures?</h2>
+<p>Suppose a program prints a new line many times. Without a procedure you would copy these four lines again and again:</p>
+<div class="codebox"><div class="code-h"><span>Repeated code</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV DL, 0DH
+MOV AH, 02H
+INT 21H
+MOV DL, 0AH
+INT 21H</code></pre></div>
+<p>Instead, write them once as a procedure (like a function in C or Python) and <code>CALL</code> it whenever needed. The
+program becomes shorter and easier to read and fix.</p>
+
+<h2 id="general-syntax">General syntax</h2>
+<div class="codebox"><div class="code-h"><span>Syntax</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MAIN PROC
+    ...
+    CALL PROCEDURE_NAME
+    ...
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+PROCEDURE_NAME PROC
+    ...
+    RET
+PROCEDURE_NAME ENDP
+
+END MAIN</code></pre></div>
+<div class="callout note"><b>Note:</b> A NEAR procedure is in the same code segment (only IP is saved). A FAR procedure is in another segment (CS and IP are both saved). In the SMALL model all procedures are NEAR.</div>
+
+<h2 id="example-display-ab-using-call-and-ret">Example: display 'AB' using CALL and RET</h2>
+<section class="example" id="p47"><h3>Print A in a procedure, B in MAIN</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    CALL DISPLAY_A      ; prints A, then comes back here
+    MOV AH, 02H
+    MOV DL, 'B'
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+DISPLAY_A PROC
+    MOV DL, 'A'
+    MOV AH, 02H
+    INT 21H
+    RET                 ; return to the caller
+DISPLAY_A ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>AB</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["CALL DISPLAY_A<br/>(push return address)"] --> P1[/"DISPLAY_A: print 'A'"/] --> R1["RET (pop return address)"]
+R1 --> C1[/"Print 'B'"/] --> X1(["Exit"])
+</pre></figure></div></div></section>
+
+
+<h2 id="calling-a-procedure-several-times">Calling a procedure several times</h2>
+<div class="codebox"><div class="code-h"><span>Reuse</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>CALL DISPLAY_A
+CALL DISPLAY_A      ; each CALL pushes a new return address
+CALL DISPLAY_A      ; and each RET returns to the line after its own CALL
+; output: AAA</code></pre></div>
+
+<h2 id="common-procedure-mistakes">Common procedure mistakes</h2>
+<div class="tbl"><table class=""><tr><th>Mistake</th><th>What happens</th></tr><tr><td>Forgetting <code>RET</code></td><td>the CPU does not return automatically; it runs on into whatever code comes next.</td></tr><tr><td><code>PUSH AX</code> inside the procedure without a matching <code>POP AX</code> before RET</td><td>RET pops AX's value instead of the return address and jumps to a garbage address. The program crashes.</td></tr></table></div>
+<div class="demo" data-demo="callret"></div>
+
+<h2 id="good-habits">Good habits</h2>
+<ul><li>Pass inputs and outputs in registers and say which ones in a comment (for example: <i>input N in CX, output in AX</i>).</li><li>Save registers the procedure changes with PUSH at the start and restore them with POP (reverse order) before RET.</li><li>Every PUSH inside a procedure must have a matching POP, otherwise RET pops the wrong address.</li></ul>
+<section class="example" id="p48"><h3>A NEWLINE procedure that preserves AX and DX</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>NEWLINE PROC
+    PUSH AX
+    PUSH DX
+    MOV AH, 02H
+    MOV DL, 0DH
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+    POP DX          ; restore in reverse order
+    POP AX
+    RET
+NEWLINE ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["NEWLINE"]) --> B1["PUSH AX, PUSH DX"] --> C1[/"Print CR, LF"/] --> D1["POP DX, POP AX"] --> E1(["RET"])
+</pre></figure></div></div></section>
+<p>More procedure examples (FACTORIAL, REVERSE, OUTDEC, port output, bit counting) are solved on the
+<a href="past-procs.html">Past Questions: Procedures and Logic</a> page.</p>
+
+<div class="navbtns"><a href="loops.html">❮ Previous</a><span></span><a href="logic.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

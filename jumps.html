@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Control: Jumps | 8086 Assembly Tutorial</title>
+<meta name="description" content="Signed, unsigned and equality jumps, and how CMP feeds them.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html" class="active">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Flow Control: Jumps</h1><p class="lead">Signed, unsigned and equality jumps, and how CMP feeds them.</p>
+<div class="navbtns"><a href="stack.html">❮ Previous</a><span></span><a href="structures.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#how-decisions-work">How decisions work</a></li><li><a href="#signed-jumps-for-signed-arithmetic">Signed jumps (for signed arithmetic)</a></li><li><a href="#unsigned-jumps-for-addresses-offsets-ascii-codes">Unsigned jumps (for addresses, offsets, ASCII codes)</a></li><li><a href="#equality-and-single-flag-jumps">Equality and single-flag jumps</a></li><li><a href="#special-jumps">Special jumps</a></li><li><a href="#example-compare-two-numbers">Example: compare two numbers</a></li><li><a href="#signed-or-unsigned-which-jumps-to-use">Signed or unsigned: which jumps to use</a></li><li><a href="#nested-jumps-block-pattern">Nested jumps (block pattern)</a></li></ol></nav>
+
+<h2 id="how-decisions-work">How decisions work</h2>
+<p>Assembly has no <code>if</code>. Instead you <b>compare</b> (which sets flags) and then use a <b>conditional jump</b> that
+reads the flags and jumps to a label if its condition is true. If not, execution simply continues with the next line.</p>
+<div class="codebox"><div class="code-h"><span>Compare + jump</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>CMP AX, BX          ; set flags from AX − BX
+JG  GREATER         ; jump if AX &gt; BX (signed)
+; ... code here runs when AX &lt;= BX
+GREATER:
+; ... code here runs when AX &gt; BX</code></pre></div>
+
+<h2 id="signed-jumps-for-signed-arithmetic">Signed jumps (for signed arithmetic)</h2>
+<p>Decided using SF, OF and ZF.</p>
+<div class="tbl"><table class=""><tr><th>Jump</th><th>Condition</th><th>Meaning</th><th>Flags</th></tr><tr><td><code>JG / JNLE</code></td><td>A &gt; B</td><td>jump if greater / not less or equal</td><td>ZF = 0 and SF = OF</td></tr><tr><td><code>JGE / JNL</code></td><td>A ≥ B</td><td>jump if greater or equal / not less</td><td>SF = OF</td></tr><tr><td><code>JL / JNGE</code></td><td>A &lt; B</td><td>jump if less / not greater or equal</td><td>SF ≠ OF</td></tr><tr><td><code>JLE / JNG</code></td><td>A ≤ B</td><td>jump if less or equal / not greater</td><td>ZF = 1 or SF ≠ OF</td></tr></table></div>
+
+<h2 id="unsigned-jumps-for-addresses-offsets-ascii-codes">Unsigned jumps (for addresses, offsets, ASCII codes)</h2>
+<p>Decided using CF and ZF.</p>
+<div class="tbl"><table class=""><tr><th>Jump</th><th>Condition</th><th>Meaning</th><th>Flags</th></tr><tr><td><code>JA / JNBE</code></td><td>A &gt; B</td><td>jump if above / not below or equal</td><td>CF = 0 and ZF = 0</td></tr><tr><td><code>JAE / JNB / JNC</code></td><td>A ≥ B</td><td>jump if above or equal / not below / no carry</td><td>CF = 0</td></tr><tr><td><code>JB / JNAE / JC</code></td><td>A &lt; B</td><td>jump if below / not above or equal / carry</td><td>CF = 1</td></tr><tr><td><code>JBE / JNA</code></td><td>A ≤ B</td><td>jump if below or equal / not above</td><td>CF = 1 or ZF = 1</td></tr></table></div>
+
+<h2 id="equality-and-single-flag-jumps">Equality and single-flag jumps</h2>
+<div class="tbl"><table class=""><tr><th>Jump</th><th>Condition</th><th>Flags</th></tr><tr><td><code>JE / JZ</code></td><td>A = B, or result = 0</td><td>ZF = 1</td></tr><tr><td><code>JNE / JNZ</code></td><td>A ≠ B, or result ≠ 0</td><td>ZF = 0</td></tr><tr><td><code>JS / JNS</code></td><td>result negative / not negative</td><td>SF = 1 / 0</td></tr><tr><td><code>JO / JNO</code></td><td>overflow / no overflow</td><td>OF = 1 / 0</td></tr><tr><td><code>JP / JNP</code></td><td>parity even / odd</td><td>PF = 1 / 0</td></tr></table></div>
+
+<h2 id="special-jumps">Special jumps</h2>
+<div class="tbl"><table class=""><tr><th>Jump</th><th>Meaning</th></tr><tr><td><code>JMP label</code></td><td>always jump (unconditional)</td></tr><tr><td><code>JCXZ label</code></td><td>jump if CX = 0 (checks CX, not a flag)</td></tr></table></div>
+<div class="callout key"><b>Key idea:</b> Signed words use <b>greater/less</b> (G, L); unsigned words use <b>above/below</b> (A, B). For example −1 (FFH) is <i>less</i> than 1 as a signed number but <i>above</i> 1 as unsigned.</div>
+<div class="callout warn"><b>Watch out:</b> A conditional jump can only reach −128 to +127 bytes away. If a target is too far, jump over a JMP: <code>JNE SKIP / JMP FAR_LABEL / SKIP:</code></div>
+
+<h2 id="example-compare-two-numbers">Example: compare two numbers</h2>
+<section class="example" id="p35"><h3>Print 'Y' if AX > BX</h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AX, 10
+    MOV BX, 5
+    CMP AX, BX
+    JG  GREATER        ; if AX &gt; BX jump to GREATER
+    JMP EXIT
+GREATER:
+    MOV DL, 'Y'
+    MOV AH, 02H
+    INT 21H
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Y</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 10, BX = 5"] --> C1{"AX > BX?"}
+C1 -->|Yes| D1[/"Display 'Y'"/] --> X1(["Exit"])
+C1 -->|No| X1
+</pre></figure></div></div></section>
+<div class="callout warn"><b>Watch out:</b> In the class version there was no <code>JMP EXIT</code> after JG, so 'Y' would print in both cases. The JMP skips the GREATER block when the condition is false.</div>
+
+<div class="callout warn"><b>Watch out:</b> <b>Correction to the class note:</b> the class compare program had <code>MOV DL,'NO'</code>. DL holds a single character, so it cannot hold two letters; print one character ('N') or use a '$' string with AH = 09H.</div>
+<h2 id="signed-or-unsigned-which-jumps-to-use">Signed or unsigned: which jumps to use</h2>
+<ul><li>Use <b>signed</b> jumps (JG, JGE, JL, JLE) for signed arithmetic: temperatures, coordinates, ordinary integer values that can be negative.</li><li>Use <b>unsigned</b> jumps (JA, JAE, JB, JBE) for addresses, memory offsets, byte counts, ASCII codes and bit patterns.</li></ul>
+<section class="example" id="p70"><h3>Signed compare with messages: is AL less than BL? <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG_LESS DB 'AL is less than BL$'
+    MSG_GE   DB 'AL is greater or equal to BL$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AL, -5           ; FBH
+    MOV BL, 10
+    CMP AL, BL
+    JL  IS_LESS          ; signed: -5 &lt; 10
+    LEA DX, MSG_GE
+    JMP DISPLAY
+IS_LESS:
+    LEA DX, MSG_LESS
+DISPLAY:
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>AL is less than BL</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AL = −5, BL = 10"] --> C1{"AL < BL (signed)?"}
+C1 -->|Yes| D1["DX = MSG_LESS"] --> P1[/"Print DX"/]
+C1 -->|No| E1["DX = MSG_GE"] --> P1
+P1 --> X1(["Exit"])
+</pre></figure></div></div><div class="explain"><p>With the unsigned jump <code>JB</code> the answer would flip: −5 is stored as FBH = 251, which is <i>above</i> 10.</p></div></section>
+
+<h2 id="nested-jumps-block-pattern">Nested jumps (block pattern)</h2>
+<div class="codebox"><div class="code-h"><span>Pattern</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>    CMP  X, Y
+    Jxx  BLOCK_2        ; condition true -&gt; second block
+BLOCK_1:
+    ; ...
+    JMP  BLOCK_3        ; skip block 2
+BLOCK_2:
+    ; ...
+BLOCK_3:
+    ; both paths continue here</code></pre></div>
+
+<div class="navbtns"><a href="stack.html">❮ Previous</a><span></span><a href="structures.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

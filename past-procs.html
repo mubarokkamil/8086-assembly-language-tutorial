@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Questions: Procedures and Logic | 8086 Assembly Tutorial</title>
+<meta name="description" content="Procedures, logic masks, shifts, rotates and the trap flag.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html" class="active">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Past Questions: Procedures and Logic</h1><p class="lead">Procedures, logic masks, shifts, rotates and the trap flag.</p>
+<div class="navbtns"><a href="past-control.html">❮ Previous</a><span></span><a href="past-strings.html">Next ❯</a></div>
+
+<p>Procedures, logic masks, shifts, rotates and the trap flag.</p><div class="callout tip"><b>Exam tip:</b> Try each question on paper first, then open <b>Show answer</b>. The source shows the exam it came from (finals 2017–2024, term tests TT1/TT2, tutorials).</div><div class="toolbar"><button type="button" data-answers="open">Show all answers</button><button type="button" data-answers="close">Hide all answers</button></div><div class="qa" id="q32"><div class="q"><span class="qn">Q32</span><span class="qsrc">2023</span><div class="qt">Write a procedure FACTORIAL that takes N in CX and returns N! in AX.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; input: CX = N, output: AX = N!   (DX is changed by MUL)
+FACTORIAL PROC
+    MOV AX, 1
+    JCXZ DONE            ; 0! = 1
+TOP:
+    MUL CX               ; AX = AX * CX
+    LOOP TOP             ; CX = N, N-1, ..., 1
+DONE:
+    RET
+FACTORIAL ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["FACTORIAL"]) --> B1["AX = 1"] --> C1{"CX = 0?"}
+C1 -->|Yes| X1(["RET"])
+C1 -->|No| D1["AX = AX × CX"] --> E1["CX = CX − 1"] --> C1
+</pre></figure></div></div></div></details></div><div class="qa" id="q33"><div class="q"><span class="qn">Q33</span><span class="qsrc">2024</span><div class="qt">Write a procedure REVERSE that reverses an array of N words. SI points to the array and BX holds N.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>REVERSE PROC
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    PUSH SI
+    PUSH DI
+    MOV CX, BX
+    SHR CX, 1            ; N/2 swaps
+    JCXZ DONE
+    MOV DI, SI
+    DEC BX
+    SHL BX, 1            ; BX = 2(N-1) bytes
+    ADD DI, BX           ; DI -&gt; last word
+SWAP:
+    MOV AX, [SI]
+    XCHG AX, [DI]        ; swap first and last
+    MOV [SI], AX
+    ADD SI, 2            ; move inward
+    SUB DI, 2
+    LOOP SWAP
+DONE:
+    POP DI
+    POP SI
+    POP CX
+    POP BX
+    POP AX
+    RET
+REVERSE ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["REVERSE"]) --> B1["CX = N/2"] --> C1{"CX = 0?"}
+C1 -->|Yes| X1(["RET"])
+C1 -->|No| D1["DI = SI + 2(N − 1)"] --> E1["swap [SI] and [DI]"] --> F1["SI + 2, DI − 2"] --> G1{"CX − 1 ≠ 0?"}
+G1 -->|Yes| E1
+G1 -->|No| X1
+</pre></figure></div></div></div></details></div><div class="qa" id="q34"><div class="q"><span class="qn">Q34</span><span class="qsrc">2024</span><div class="qt">Write a procedure OUTDEC to print the contents of AX as a signed decimal integer.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; prints AX as a SIGNED decimal number
+OUTDEC PROC
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    PUSH DX
+    CMP AX, 0
+    JGE POSITIVE
+    PUSH AX              ; negative: print '-'
+    MOV DL, '-'
+    MOV AH, 02H
+    INT 21H
+    POP AX
+    NEG AX               ; work with |AX|
+POSITIVE:
+    MOV BX, 10
+    MOV CX, 0
+DIV_LOOP:
+    MOV DX, 0
+    DIV BX               ; remainder = next digit
+    PUSH DX
+    INC CX
+    CMP AX, 0
+    JNE DIV_LOOP
+    MOV AH, 02H
+PRINT_LOOP:
+    POP DX
+    ADD DL, 30H
+    INT 21H
+    LOOP PRINT_LOOP
+    POP DX
+    POP CX
+    POP BX
+    POP AX
+    RET
+OUTDEC ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["OUTDEC"]) --> B1{"AX < 0?"}
+B1 -->|Yes| C1[/"Print '−'"/] --> D1["AX = −AX"] --> E1
+B1 -->|No| E1["CX = 0"]
+E1 --> F1["DX:AX / 10, PUSH remainder, CX + 1"] --> G1{"AX = 0?"}
+G1 -->|No| F1
+G1 -->|Yes| H1["POP, + 30H, print"] --> I1{"CX − 1 ≠ 0?"}
+I1 -->|Yes| H1
+I1 -->|No| X1(["RET"])
+</pre></figure></div></div><div class="explain"><p>If AX is negative, print '−' and negate it; then split into digits by dividing by 10, push the remainders and pop them to print in the right order.</p></div></div></details></div><div class="qa" id="q35"><div class="q"><span class="qn">Q35</span><span class="qsrc">Class</span><div class="qt">Write a procedure that prints an unsigned number in AX (used by many answers on this site).</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; prints the unsigned number in AX (0-65535)
+PRINT_NUM PROC
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    PUSH DX
+    MOV BX, 10
+    MOV CX, 0            ; digit counter
+DIV_LOOP:
+    MOV DX, 0            ; clear DX before 16-bit DIV
+    DIV BX               ; AX = AX / 10, DX = remainder (one digit)
+    PUSH DX              ; save the digit
+    INC CX
+    CMP AX, 0
+    JNE DIV_LOOP         ; repeat until the quotient is 0
+    MOV AH, 02H
+PRINT_LOOP:
+    POP DX               ; digits come out most-significant first
+    ADD DL, 30H          ; to ASCII
+    INT 21H
+    LOOP PRINT_LOOP
+    POP DX
+    POP CX
+    POP BX
+    POP AX
+    RET
+PRINT_NUM ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["PRINT_NUM"]) --> B1["BX = 10, CX = 0"] --> C1["DX = 0, AX = AX / 10"] --> D1["PUSH remainder, CX + 1"]
+D1 --> E1{"AX = 0?"}
+E1 -->|No| C1
+E1 -->|Yes| F1["POP DX, DL + 30H"] --> G1[/"Display DL"/] --> H1{"CX = CX − 1 ≠ 0?"}
+H1 -->|Yes| F1
+H1 -->|No| X1(["RET"])
+</pre></figure></div></div></div></details></div><div class="qa" id="q36"><div class="q"><span class="qn">Q36</span><span class="qsrc">2017, 2022</span><div class="qt">Write a procedure that gets a number from memory, subtracts 20H and outputs 01H to port 3AH if the result is greater than 25H.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.DATA
+    NUM DB 50H
+.CODE
+CHECK PROC
+    MOV AL, NUM          ; get the number from memory
+    SUB AL, 20H
+    CMP AL, 25H
+    JBE DONE             ; not greater: do nothing
+    MOV AL, 01H
+    OUT 3AH, AL          ; send 01H to port 3AH
+DONE:
+    RET
+CHECK ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["CHECK"]) --> B1["AL = NUM − 20H"] --> C1{"AL > 25H?"}
+C1 -->|Yes| D1[/"OUT 3AH, 01H"/] --> X1(["RET"])
+C1 -->|No| X1
+</pre></figure></div></div></div></details></div><div class="qa" id="q37"><div class="q"><span class="qn">Q37</span><span class="qsrc">2023, 2024</span><div class="qt">Give one logic instruction for each: (a) clear the even-numbered bits of AX, (b) set the MSB and LSB of BL, (c) complement the MSB of DX, (d) replace WORD1 by its one's complement.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>AND AX, 0AAAAH     ; (a) 1010...1010b: bits 0,2,4,...,14 cleared
+OR  BL, 81H        ; (b) 1000 0001b: bit 7 and bit 0 set
+XOR DX, 8000H      ; (c) flip bit 15 only
+NOT WORD1          ; (d) one's complement</code></pre></div></div><div></div></div></div></details></div><div class="qa" id="q38"><div class="q"><span class="qn">Q38</span><span class="qsrc">2017</span><div class="qt">Using only logic instructions: (a) clear the sign bit of AL, (b) set bits 3 and 4 of BX, (c) change the sign bit of DX, (d) invert the bit pattern of BX.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>AND AL, 7FH        ; (a) 0111 1111b clears bit 7
+OR  BX, 0018H      ; (b) 0000 0000 0001 1000b sets bits 3 and 4
+XOR DX, 8000H      ; (c) toggles bit 15
+NOT BX             ; (d) inverts every bit</code></pre></div></div><div></div></div></div></details></div><div class="qa" id="q39"><div class="q"><span class="qn">Q39</span><span class="qsrc">Tutorial</span><div class="qt">Multiply BL by 17 using one logical and one arithmetic instruction.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AL, BL         ; keep x
+MOV CL, 4
+SHL BL, CL         ; logical: BL = 16x
+ADD BL, AL         ; arithmetic: BL = 16x + x = 17x</code></pre></div></div><div></div></div><div class="explain"><p>17x = 16x + x, and a left shift by 4 multiplies by 16. The MOVs only prepare operands. The result fits BL when x ≤ 15.</p></div></div></details></div><div class="qa" id="q40"><div class="q"><span class="qn">Q40</span><span class="qsrc">2020</span><div class="qt">Write instructions to set and reset the trap flag.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; set TF
+PUSHF
+POP  AX
+OR   AX, 0100H     ; bit 8 = 1
+PUSH AX
+POPF
+; reset TF
+PUSHF
+POP  AX
+AND  AX, 0FEFFH    ; bit 8 = 0
+PUSH AX
+POPF</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["PUSHF, POP AX"] --> C1["OR AX,0100H (set)<br/>AND AX,0FEFFH (reset)"] --> D1["PUSH AX, POPF"] --> X1(["Done"])
+</pre></figure></div></div><div class="explain"><p>There is no instruction that changes TF directly, so FLAGS is moved into AX through the stack, bit 8 is changed, and it is moved back.</p></div></div></details></div><div class="qa" id="q41"><div class="q"><span class="qn">Q41</span><span class="qsrc">2017, Class</span><div class="qt">AL = 11001011b and CF = 1. Give AL and CF after each (starting each time from these values): <code>SHL AL,1</code>, <code>SHR AL,1</code>, <code>ROL AL,CL (CL=2)</code>, <code>ROR AL,CL (CL=3)</code>, <code>SAR AL,CL (CL=2)</code>, <code>RCL AL,1</code>, <code>RCR AL,CL (CL=3)</code></div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Instruction</th><th>AL</th><th>CF</th></tr><tr><td><code>SHL AL,1</code></td><td>1001 0110 = 96H</td><td>1</td></tr><tr><td><code>SHR AL,1</code></td><td>0110 0101 = 65H</td><td>1</td></tr><tr><td><code>ROL AL,2</code></td><td>0010 1111 = 2FH</td><td>1</td></tr><tr><td><code>ROR AL,3</code></td><td>0111 1001 = 79H</td><td>0</td></tr><tr><td><code>SAR AL,2</code></td><td>1111 0010 = F2H</td><td>1</td></tr><tr><td><code>RCL AL,1</code></td><td>1001 0111 = 97H</td><td>1</td></tr><tr><td><code>RCR AL,3</code></td><td>1111 1001 = F9H</td><td>0</td></tr></table></div><p>Check each with the <a href='shift-rotate.html'>shift/rotate demo</a>.</p></div></details></div><div class="qa" id="q42"><div class="q"><span class="qn">Q42</span><span class="qsrc">Class</span><div class="qt">Find AL and CF after <code>MOV AL,5AH / MOV CL,3 / ROL AL,CL</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>5AH      = 0101 1010
+ROL 1    = 1011 0100   CF = 0
+ROL 2    = 0110 1001   CF = 1
+ROL 3    = 1101 0010   CF = 0
+AL = D2H, CF = 0</code></pre></div></div><div></div></div></div></details></div><div class="qa" id="q43"><div class="q"><span class="qn">Q43</span><span class="qsrc">2017, 2023, 2024, Tutorial</span><div class="qt">Write a procedure that counts the 0 bits and 1 bits in DX without changing DX (zeros in AX, ones in BX). Then do it with ROL.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; Version 1: work on a copy
+COUNT_BITS PROC
+    PUSH CX
+    PUSH DX              ; keep the original
+    XOR AX, AX           ; zeros
+    XOR BX, BX           ; ones
+    MOV CX, 16
+L1: SHL DX, 1            ; MSB -&gt; CF
+    JC  ONE1
+    INC AX
+    JMP N1
+ONE1:
+    INC BX
+N1: LOOP L1
+    POP DX               ; DX restored
+    POP CX
+    RET
+COUNT_BITS ENDP
+
+; Version 2: ROL 16 times brings DX back by itself
+COUNT_ROL PROC
+    PUSH CX
+    XOR AX, AX
+    XOR BX, BX
+    MOV CX, 16
+L2: ROL DX, 1            ; MSB -&gt; CF and -&gt; LSB
+    JC  ONE2
+    INC AX
+    JMP N2
+ONE2:
+    INC BX
+N2: LOOP L2              ; after 16 rotations DX is unchanged
+    POP CX
+    RET
+COUNT_ROL ENDP</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 0, BX = 0, CX = 16"] --> C1["ROL DX,1 (bit → CF)"] --> D1{"CF = 1?"}
+D1 -->|Yes| E1["BX = BX + 1"] --> G1
+D1 -->|No| F1["AX = AX + 1"] --> G1{"CX − 1 ≠ 0?"}
+G1 -->|Yes| C1
+G1 -->|No| X1(["RET (DX unchanged)"])
+</pre></figure></div></div></div></details></div><div class="qa" id="q44"><div class="q"><span class="qn">Q44</span><span class="qsrc">2023</span><div class="qt">Prompt for a character, print its ASCII code in binary and the number of 1 bits in it.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'TYPE A CHARACTER: $'
+    MSG2 DB 0DH, 0AH, 'THE ASCII CODE IN BINARY IS: $'
+    MSG3 DB 0DH, 0AH, 'THE NUMBER OF 1 BITS IS: $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 01H
+    INT 21H
+    MOV BL, AL           ; character
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+    MOV BH, 0            ; count of 1 bits
+    MOV CX, 8
+    MOV AH, 02H
+NEXT_BIT:
+    SHL BL, 1            ; MSB -&gt; CF
+    JC  ONE
+    MOV DL, '0'
+    INT 21H
+    JMP CONT
+ONE:
+    MOV DL, '1'
+    INT 21H
+    INC BH
+CONT:
+    LOOP NEXT_BIT
+    LEA DX, MSG3
+    MOV AH, 09H
+    INT 21H
+    MOV DL, BH
+    ADD DL, 30H          ; at most 8: one digit
+    MOV AH, 02H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>TYPE A CHARACTER: A
+THE ASCII CODE IN BINARY IS: 01000001
+THE NUMBER OF 1 BITS IS: 2</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read char → BL"/] --> C1["CX = 8, BH = 0"] --> D1["SHL BL,1 (MSB → CF)"] --> E1{"CF = 1?"}
+E1 -->|Yes| F1[/"Print '1', BH + 1"/] --> H1
+E1 -->|No| G1[/"Print '0'"/] --> H1{"CX − 1 ≠ 0?"}
+H1 -->|Yes| D1
+H1 -->|No| I1[/"Print count BH"/] --> X1(["Exit"])
+</pre></figure></div></div></div></details></div>
+<div class="navbtns"><a href="past-control.html">❮ Previous</a><span></span><a href="past-strings.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

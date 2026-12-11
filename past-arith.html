@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Questions: Arithmetic | 8086 Assembly Tutorial</title>
+<meta name="description" content="Flags, BCD adjust, MUL/DIV, expressions and arithmetic programs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html" class="active">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Past Questions: Arithmetic</h1><p class="lead">Flags, BCD adjust, MUL/DIV, expressions and arithmetic programs.</p>
+<div class="navbtns"><a href="past-basics.html">❮ Previous</a><span></span><a href="past-control.html">Next ❯</a></div>
+
+<p>Flags, BCD adjust, MUL/DIV, expression translation and arithmetic programs.</p><div class="callout tip"><b>Exam tip:</b> Try each question on paper first, then open <b>Show answer</b>. The source shows the exam it came from (finals 2017–2024, term tests TT1/TT2, tutorials).</div><div class="toolbar"><button type="button" data-answers="open">Show all answers</button><button type="button" data-answers="close">Hide all answers</button></div><div class="qa" id="q13"><div class="q"><span class="qn">Q13</span><span class="qsrc">Class note, 2017</span><div class="qt">Give the values of CF, ZF, SF, OF, PF and AF after adding 7FH and 01H.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>  0111 1111  (7FH)
++ 0000 0001  (01H)
+= 1000 0000  (80H)</code></pre></div></div><div></div></div><div class="explain"><div class="tbl"><table class=""><tr><th>Flag</th><th>Value</th><th>Why</th></tr><tr><td>CF</td><td>0</td><td>no carry out of bit 7</td></tr><tr><td>ZF</td><td>0</td><td>result ≠ 0</td></tr><tr><td>SF</td><td>1</td><td>MSB of result = 1</td></tr><tr><td>OF</td><td>1</td><td>+127 + 1 gave a negative result (signed overflow)</td></tr><tr><td>PF</td><td>0</td><td>80H has one 1-bit (odd)</td></tr><tr><td>AF</td><td>1</td><td>carry from bit 3 to bit 4</td></tr></table></div></div></div></details></div><div class="qa" id="q14"><div class="q"><span class="qn">Q14</span><span class="qsrc">2018</span><div class="qt">Trace AL, AH and CF for: (a) <code>MOV AL,'7' / ADD AL,'5' / AAA</code>, (b) <code>MOV AL,48H / ADD AL,35H / DAA</code>, (c) <code>MOV AX,0033H / SUB AL,'8' / AAS</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>(a) AL = 37H + 35H = 6CH
+    AAA: low nibble C &gt; 9 -&gt; AL = (6CH + 6) AND 0FH = 02H, AH = AH + 1 = 01H, CF = AF = 1
+    AX = 0102H  -&gt; unpacked BCD 12   (7 + 5 = 12)
+
+(b) AL = 48H + 35H = 7DH
+    DAA: low nibble D &gt; 9 -&gt; AL = 7DH + 06H = 83H, CF = 0
+    AL = 83H  -&gt; packed BCD 83       (48 + 35 = 83)
+
+(c) AL = 33H - 38H = FBH (borrow)
+    AAS: low nibble B &gt; 9 -&gt; AL = (FBH - 6) AND 0FH = 05H, AH = AH - 1 = FFH, CF = AF = 1
+    AL = 05H with a borrow           (13 - 8 = 5)</code></pre></div></div><div></div></div><div class="explain"><p>The values are a typical set; the 2018 paper used the same three instructions.</p></div></div></details></div><div class="qa" id="q15"><div class="q"><span class="qn">Q15</span><span class="qsrc">2023, 2024, TT2</span><div class="qt">Using only MOV, ADD, SUB, INC, DEC and NEG, translate: (a) A = B − A, (b) A = −(A + 1), (c) C = A + B, (d) C = 3 × B + 7, (e) A = B − A − 1.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>; (a) A = B - A          ; (b) A = -(A + 1)
+MOV AX, B                MOV AX, A
+SUB AX, A                INC AX
+MOV A, AX                NEG AX
+                         MOV A, AX
+; (c) C = A + B          ; (d) C = 3 * B + 7
+MOV AX, A                MOV AX, B
+ADD AX, B                ADD AX, B
+MOV C, AX                ADD AX, B
+                         ADD AX, 7
+; (e) A = B - A - 1      MOV C, AX
+MOV AX, B
+SUB AX, A
+DEC AX
+MOV A, AX</code></pre></div></div><div></div></div><div class="explain"><p>Memory-to-memory is not allowed, so every expression goes through AX.</p></div></div></details></div><div class="qa" id="q16"><div class="q"><span class="qn">Q16</span><span class="qsrc">2017</span><div class="qt">AX = 0100H, CX = FFFFH. Give DX, AX, CF and OF after (a) <code>MUL CX</code> and (b) <code>IMUL CX</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th></th><th>DX</th><th>AX</th><th>CF/OF</th><th>Reason</th></tr><tr><td><code>MUL CX</code></td><td>00FFH</td><td>FF00H</td><td>1</td><td>256 × 65535 = 00FFFF00H; DX ≠ 0</td></tr><tr><td><code>IMUL CX</code></td><td>FFFFH</td><td>FF00H</td><td>0</td><td>256 × (−1) = −256; DX is only the sign extension</td></tr></table></div></div></details></div><div class="qa" id="q17"><div class="q"><span class="qn">Q17</span><span class="qsrc">2020, 2022</span><div class="qt">Write instructions for (a) B = 10 × (A − B) − A and (b) A = (A × A − A) / 8.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+SUB AX, B       ; AX = A − B
+MOV BX, 10
+IMUL BX         ; AX = 10 × (A − B)
+SUB AX, A       ; AX = 10(A − B) − A
+MOV B, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A − B"] --> C1["AX = AX × 10"] --> D1["AX = AX − A"] --> E1x(["B = AX"])
+</pre></figure></div></div><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+IMUL A          ; AX = A × A
+SUB AX, A       ; AX = A×A − A
+MOV BX, 8
+CWD             ; sign-extend AX into DX
+IDIV BX         ; AX = (A×A − A) / 8
+MOV A, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A × A"] --> C1["AX = AX − A"] --> D1["DX:AX / 8"] --> E1x(["A = AX"])
+</pre></figure></div></div><div class="explain"><p>Do (a) first if (b) must use the original A. Since A×A − A = A(A − 1) ≥ 0, <code>MOV CL,3 / SHR AX,CL</code> also works for the division.</p></div></div></details></div><div class="qa" id="q18"><div class="q"><span class="qn">Q18</span><span class="qsrc">2017</span><div class="qt">Write instructions for (a) A = 5 × A − 12 × B and (b) B = (A − B) × (B + 10).</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+MOV BX, 5
+IMUL BX         ; AX = 5 × A
+MOV CX, AX      ; save
+MOV AX, B
+MOV BX, 12
+IMUL BX         ; AX = 12 × B
+SUB CX, AX      ; CX = 5A − 12B
+MOV A, CX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 5 × A"] --> C1["CX = AX"] --> D1["AX = 12 × B"] --> E1x["CX = CX − AX"] --> F1(["A = CX"])
+</pre></figure></div></div><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, A
+SUB AX, B       ; AX = A − B
+MOV BX, B
+ADD BX, 10      ; BX = B + 10
+IMUL BX         ; AX = (A − B) × (B + 10)
+MOV B, AX</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = A − B"] --> C1["BX = B + 10"] --> D1["AX = AX × BX"] --> E1x(["B = AX"])
+</pre></figure></div></div></div></details></div><div class="qa" id="q19"><div class="q"><span class="qn">Q19</span><span class="qsrc">2018, 2024</span><div class="qt">Write instructions for (a) CX = 5 × AL − 6 × BH + (BH / 8), (b) CX = AX − (2 × BH − AH / 2), (c) AX = BX² + CX².</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV DL, 5
+MUL DL          ; AX = 5 × AL
+MOV CX, AX      ; save
+MOV AL, BH
+MOV DL, 6
+MUL DL          ; AX = 6 × BH
+SUB CX, AX      ; CX = 5AL − 6BH
+MOV AL, BH
+MOV AH, 0       ; AX = BH (clear AH before DIV)
+MOV DL, 8
+DIV DL          ; AL = BH / 8
+MOV AH, 0
+ADD CX, AX      ; CX = 5AL − 6BH + BH/8</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 5 × AL"] --> C1["CX = AX"] --> D1["AX = 6 × BH"]
+D1 --> E1x["CX = CX − AX"] --> F1["AX = BH (AH = 0)"] --> G1["AL = AX / 8"]
+G1 --> H1["AH = 0"] --> I1(["CX = CX + AX"])
+</pre></figure></div></div><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV DL, BH
+SHL DL, 1       ; DL = 2 × BH
+MOV DH, AH
+SHR DH, 1       ; DH = AH / 2
+SUB DL, DH      ; DL = 2BH − AH/2
+MOV DH, 0       ; DX = DL
+MOV CX, AX
+SUB CX, DX      ; CX = AX − (2BH − AH/2)</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DL = BH, shift left: 2BH"] --> C1["DH = AH, shift right: AH/2"]
+C1 --> D1["DL = DL − DH"] --> E1x["DH = 0"] --> F1["CX = AX"] --> G1(["CX = CX − DX"])
+</pre></figure></div></div><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, BX
+MUL BX          ; DX:AX = BX²
+MOV SI, AX      ; save low word
+MOV DI, DX      ; save high word
+MOV AX, CX
+MUL CX          ; DX:AX = CX²
+ADD AX, SI      ; low words
+ADC DX, DI      ; high words + carry  -&gt;  DX:AX = BX² + CX²</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["DX:AX = BX × BX"] --> C1["SI = AX, DI = DX"] --> D1["DX:AX = CX × CX"]
+D1 --> E1x["AX = AX + SI"] --> F1(["DX = DX + DI + CF"])
+</pre></figure></div></div><div class="explain"><p>In (c) the squares can exceed 16 bits, so the full answer is in DX:AX.</p></div></div></details></div><div class="qa" id="q20"><div class="q"><span class="qn">Q20</span><span class="qsrc">2018</span><div class="qt">Write a program to compute Σ Xi × Yi for i = 1 to 100, where Xi and Yi are signed 8-bit numbers.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    X    DB 100 DUP(?)   ; signed 8-bit values
+    Y    DB 100 DUP(?)
+    SUML DW 0            ; 32-bit result, low word
+    SUMH DW 0            ; high word
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA SI, X
+    LEA DI, Y
+    MOV CX, 100
+    XOR BX, BX           ; BP:BX = running sum
+    XOR BP, BP
+NEXT:
+    MOV AL, [SI]
+    IMUL BYTE PTR [DI]   ; AX = Xi * Yi (signed)
+    CWD                  ; DX:AX = sign-extended product
+    ADD BX, AX
+    ADC BP, DX           ; 32-bit add
+    INC SI
+    INC DI
+    LOOP NEXT
+    MOV SUML, BX
+    MOV SUMH, BP
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["SI = X, DI = Y, CX = 100, sum = 0"] --> C1["AX = Xi × Yi (IMUL)"] --> D1["CWD, sum = sum + DX:AX"]
+D1 --> E1["SI + 1, DI + 1"] --> F1{"CX = CX − 1 ≠ 0?"}
+F1 -->|Yes| C1
+F1 -->|No| X1(["Store SUMH:SUML"])
+</pre></figure></div></div><div class="explain"><p>Each product fits 16 bits (at most 128 × 128 = 16384), but the sum of 100 products can reach 1,638,400, so it is kept in 32 bits (BP:BX) with ADD/ADC.</p></div></div></details></div><div class="qa" id="q21"><div class="q"><span class="qn">Q21</span><span class="qsrc">2022</span><div class="qt">Write a program that prompts for a positive number and displays its square.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'Enter a positive number: $'
+    MSG2 DB 0DH, 0AH, 'Square = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+    MOV BX, 0            ; number = 0
+READ:
+    MOV AH, 01H
+    INT 21H
+    CMP AL, 0DH          ; Enter ends the number
+    JE  DONE
+    SUB AL, 30H          ; digit value
+    MOV AH, 0
+    MOV CX, AX           ; save digit
+    MOV AX, BX
+    MOV DX, 10
+    MUL DX               ; AX = number * 10
+    ADD AX, CX           ; + digit
+    MOV BX, AX
+    JMP READ
+DONE:
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+    MOV AX, BX
+    MUL BX               ; AX = number^2 (up to 255^2 = 65025)
+    CALL PRINT_NUM
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+; PRINT_NUM PROC (multi-digit print) goes here
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Enter a positive number: 25
+Square = 625</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["BX = 0"] --> C1[/"Read char"/] --> D1{"Enter?"}
+D1 -->|No| E1["BX = BX × 10 + digit"] --> C1
+D1 -->|Yes| F1["AX = BX × BX"] --> G1[/"PRINT_NUM AX"/] --> X1(["Exit"])
+</pre></figure></div></div><div class="explain"><p>The number is built digit by digit (number = number × 10 + digit). Add the PRINT_NUM procedure from <a href="past-procs.html">PRINT_NUM (Procedures page)</a> to print the result.</p></div></div></details></div><div class="qa" id="q22"><div class="q"><span class="qn">Q22</span><span class="qsrc">2020</span><div class="qt">Write a program that takes a number and shows its factors (use your registration number).</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    N    DW 36           ; e.g. last digits of your registration number
+    MSG  DB 'Factors: $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG
+    MOV AH, 09H
+    INT 21H
+    MOV CX, 1            ; candidate i = 1
+NEXT:
+    MOV AX, N
+    MOV DX, 0
+    DIV CX               ; DX = N mod i
+    CMP DX, 0
+    JNE SKIP
+    MOV AX, CX           ; i divides N: print it
+    CALL PRINT_NUM
+    MOV DL, ' '
+    MOV AH, 02H
+    INT 21H
+SKIP:
+    INC CX
+    CMP CX, N
+    JBE NEXT             ; until i &gt; N
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+; PRINT_NUM PROC goes here
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Factors: 1 2 3 4 6 9 12 18 36</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["i = 1"] --> C1["DX = N mod i"] --> D1{"DX = 0?"}
+D1 -->|Yes| E1[/"Print i"/] --> F1["i = i + 1"]
+D1 -->|No| F1
+F1 --> G1{"i ≤ N?"}
+G1 -->|Yes| C1
+G1 -->|No| X1(["Exit"])
+</pre></figure></div></div><div class="explain"><p>Change N to your own registration digits. Every i from 1 to N that leaves remainder 0 is a factor.</p></div></div></details></div><div class="qa" id="q23"><div class="q"><span class="qn">Q23</span><span class="qsrc">2017, 2024, Class homework</span><div class="qt">Write a program to find the factorial of a number.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    MSG1 DB 'Enter n (0-8): $'
+    MSG2 DB 0DH, 0AH, 'Factorial = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+    MOV AH, 01H          ; read digit n
+    INT 21H
+    SUB AL, 30H          ; ASCII -&gt; number
+    MOV AH, 0
+    MOV CX, AX           ; CX = n
+    MOV AX, 1            ; result = 1 (so 0! = 1)
+    JCXZ SHOW            ; n = 0: skip the loop
+FACT_LOOP:
+    MUL CX               ; AX = AX * CX  (fits 16 bits for n &lt;= 8)
+    LOOP FACT_LOOP       ; CX = n, n-1, ..., 1
+SHOW:
+    PUSH AX              ; keep the result safe
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+    POP AX
+    CALL PRINT_NUM       ; multi-digit print (procedure above)
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+; ... PRINT_NUM PROC goes here ...
+END MAIN</code></pre><div class="out"><div class="out-h">Output</div><pre>Enter n (0-8): 5
+Factorial = 120</pre></div></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1[/"Read n"/] --> C1["AX = 1, CX = n"] --> D1{"CX = 0?"}
+D1 -->|Yes| P1[/"Print AX"/]
+D1 -->|No| E1["AX = AX × CX"] --> F1["CX = CX − 1"] --> D1
+P1 --> X1(["Stop"])
+</pre></figure></div></div><div class="explain"><p>Uses PRINT_NUM for the multi-digit result. Valid for n = 0 to 8.</p></div></div></details></div>
+<div class="navbtns"><a href="past-basics.html">❮ Previous</a><span></span><a href="past-control.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

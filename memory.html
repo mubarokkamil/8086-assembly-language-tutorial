@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory and Data Access | 8086 Assembly Tutorial</title>
+<meta name="description" content="Addresses, little-endian storage, how many bytes an instruction reads, and segment:offset.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html" class="active">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Memory and Data Access</h1><p class="lead">Addresses, little-endian storage, how many bytes an instruction reads, and segment:offset.</p>
+<div class="navbtns"><a href="variables.html">❮ Previous</a><span></span><a href="registers.html">Next ❯</a></div>
+<nav class="toc"><b>On this page</b><ol><li><a href="#memory-is-a-row-of-bytes">Memory is a row of bytes</a></li><li><a href="#storing-a-word-little-endian">Storing a word: little-endian</a></li><li><a href="#the-destination-size-decides-how-many-bytes-are-read">The destination size decides how many bytes are read</a></li><li><a href="#segment-offset">Segment : offset</a></li><li><a href="#valid-memory-operands-and-default-segments">Valid memory operands and default segments</a></li></ol></nav>
+
+<h2 id="memory-is-a-row-of-bytes">Memory is a row of bytes</h2>
+<p>RAM is a huge collection of tiny storage locations. Each location has an <b>address</b> (where) and holds <b>data</b>
+(what). In the 8086 <b>one address stores exactly one byte (8 bits)</b>. Square brackets mean "the memory at this address":
+<code>[BX]</code> is the byte or word whose address is in BX.</p>
+<div class="tbl"><table class=""><tr><th></th><th>Meaning</th></tr><tr><td><code>BX</code></td><td>the number in register BX (for example 2000H)</td></tr><tr><td><code>[BX]</code></td><td>the data stored in memory at address DS:2000H</td></tr></table></div>
+
+<h2 id="storing-a-word-little-endian">Storing a word: little-endian</h2>
+<p>A 16-bit value does not fit in one address, so it uses two consecutive addresses: <b>low byte → low address,
+high byte → high address</b>.</p>
+<figure class="diagram"><svg viewBox="0 0 760 160" style="max-width:988px;margin:0 auto" role="img" aria-label="Little-endian storage: one memory address stores 1 byte" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrowhead"/></marker></defs><rect x="20" y="30" width="220" height="44" rx="6" class="d-acc"/><text x="130.0" y="57.6" font-size="16" text-anchor="middle" class="d-t" font-weight="700">MOV [BX], 1234H</text><text x="130" y="100" font-size="13" text-anchor="middle" class="d-muted">BX = 2000H</text><rect x="300" y="20" width="120" height="40" rx="6" class="d-head"/><text x="360.0" y="44.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">Address</text><rect x="420" y="20" width="120" height="40" rx="6" class="d-head"/><text x="480.0" y="44.55" font-size="13" text-anchor="middle" class="d-t" font-weight="700">Data</text><rect x="300" y="60" width="120" height="40" rx="6" class="d-box"/><text x="360.0" y="84.9" font-size="14" text-anchor="middle" class="d-t">2000H</text><rect x="420" y="60" width="120" height="40" rx="6" class="d-acc2"/><text x="480.0" y="85.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">34H</text><rect x="300" y="100" width="120" height="40" rx="6" class="d-box"/><text x="360.0" y="124.9" font-size="14" text-anchor="middle" class="d-t">2001H</text><rect x="420" y="100" width="120" height="40" rx="6" class="d-acc3"/><text x="480.0" y="125.25" font-size="15" text-anchor="middle" class="d-t" font-weight="700">12H</text><text x="560" y="85" font-size="12.5" text-anchor="start" class="d-t">low byte → low address</text><text x="560" y="125" font-size="12.5" text-anchor="start" class="d-t">high byte → high address</text><line x1="240" y1="52" x2="296" y2="80" class="d-arrow" marker-end="url(#ah)"/></svg><figcaption>Little-endian storage: one memory address stores 1 byte</figcaption></figure>
+
+<h2 id="the-destination-size-decides-how-many-bytes-are-read">The destination size decides how many bytes are read</h2>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Register size</th><th>Memory accessed</th><th>Result (memory: 2000H = 34H, 2001H = 12H)</th></tr><tr><td><code>MOV AL, [BX]</code></td><td>8-bit</td><td>2000H only</td><td>AL = 34H</td></tr><tr><td><code>MOV AH, [BX]</code></td><td>8-bit</td><td>2000H only</td><td>AH = 34H</td></tr><tr><td><code>MOV AX, [BX]</code></td><td>16-bit</td><td>2000H and 2001H</td><td>AX = 1234H (12H + 34H put back together)</td></tr></table></div>
+<div class="demo" data-demo="memread"></div>
+<section class="example" id="p5"><h3>Trace: store a word, read it back in pieces <span class="tag">Class note</span></h3><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AX, 1234H        ; AX = 1234H
+    MOV BX, 2000H        ; BX = 2000H
+    MOV [BX], AX         ; [2000H] = 34H, [2001H] = 12H
+    MOV AH, 00H          ; AH = 00H
+    MOV AL, 00H          ; AL = 00H  (AX = 0000H)
+    MOV AH, [BX]         ; AH = 34H  (1 byte from 2000H)
+    MOV AL, [BX]         ; AL = 34H
+    MOV AX, [BX]         ; AX = 1234H (2 bytes)
+    MOV AH, [2001H]      ; AH = 12H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["AX = 1234H, BX = 2000H"] --> C1["[BX] = AX<br/>2000H: 34H, 2001H: 12H"]
+C1 --> D1["AX = 0000H"] --> E1["AH = [BX] → 34H<br/>(1 byte)"] --> F1["AL = [BX] → 34H"]
+F1 --> G1["AX = [BX] → 1234H<br/>(2 bytes)"] --> H1["AH = [2001H] → 12H"] --> X1(["Exit"])
+</pre></figure></div></div></section>
+<div class="callout warn"><b>Watch out:</b> A common mistake is to expect <code>MOV AH,[BX]</code> to give the high byte 12H. It reads the byte at BX itself, which is the <b>low</b> byte 34H. Use <code>[BX+1]</code> for the high byte.</div>
+
+<h2 id="segment-offset">Segment : offset</h2>
+<p>An 8086 address is written <b>segment : offset</b>. The CPU combines them into a 20-bit physical address.</p>
+<div class="syntax"><code>Physical address = Segment × 10H + Offset</code></div>
+<div class="codebox"><div class="code-h"><span>Examples from class</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>DS = 0700H, BX = 2000H, MOV [BX], AX
+PA = 0700H × 10H + 2000H = 07000H + 2000H = 09000H
+     09000H: 34H   09001H: 12H
+
+DS = 0700H, BX = 2000H, SI = 0010H, MOV AX, [BX+SI]
+EA = BX + SI = 2010H
+PA = 07000H + 2010H = 09010H</code></pre></div>
+
+<h2 id="valid-memory-operands-and-default-segments">Valid memory operands and default segments</h2>
+<p>Only <b>BX, BP, SI and DI</b> can hold an address, and only one base (BX or BP) plus one index (SI or DI) may be combined.</p>
+<div class="tbl"><table class=""><tr><th>Address form</th><th>Default segment</th></tr><tr><td><code>[SI]</code>, <code>[DI]</code>, <code>[BX]</code>, <code>[BX+2]</code>, <code>[BX+SI]</code>, <code>[BX+DI]</code></td><td>DS</td></tr><tr><td><code>[BP]</code>, <code>[BP+2]</code>, <code>[BP+SI]</code>, <code>[BP+DI]</code></td><td>SS</td></tr></table></div>
+<div class="tbl"><table class=""><tr><th>Instruction</th><th>Valid?</th><th>Why</th></tr><tr><td><code>MOV AX, [BX]</code></td><td>Valid</td><td>register indirect</td></tr><tr><td><code>MOV AX, [SI]</code></td><td>Valid</td><td>index register</td></tr><tr><td><code>MOV AX, [BX+SI]</code></td><td>Valid</td><td>base + index</td></tr><tr><td><code>MOV AX, [BX+2]</code></td><td>Valid</td><td>base + displacement</td></tr><tr><td><code>MOV AX, [CX]</code></td><td>Invalid</td><td>CX cannot hold an address</td></tr><tr><td><code>MOV AX, [DX]</code></td><td>Invalid</td><td>DX cannot hold an address</td></tr><tr><td><code>MOV AX, [BX+CX]</code></td><td>Invalid</td><td>CX is not an index register</td></tr><tr><td><code>MOV AX, [SI+DI]</code></td><td>Invalid</td><td>two index registers</td></tr><tr><td><code>MOV AX, [BX+BP]</code></td><td>Invalid</td><td>two base registers</td></tr><tr><td><code>MOV AX, [BX+DX]</code></td><td>Invalid</td><td>DX is not an index register</td></tr></table></div>
+<div class="codebox"><div class="code-h"><span>Same offset, different segment</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>DS = 0700H, SS = 0800H, BX = 2000H, BP = 2000H
+MOV AX, [BX]    ; address = DS:BX = 07000H + 2000H = 09000H
+MOV AX, [BP]    ; address = SS:BP = 08000H + 2000H = 0A000H   (a different place!)</code></pre></div>
+
+<div class="navbtns"><a href="variables.html">❮ Previous</a><span></span><a href="registers.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>

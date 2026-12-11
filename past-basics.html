@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Questions: Basics | 8086 Assembly Tutorial</title>
+<meta name="description" content="Names, numbers, variables, addressing modes, MOV rules and the stack.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn menu-btn" type="button" aria-label="Menu">☰</button>
+  <a class="logo" href="index.html">8086<span>ASM</span></a>
+  <span class="grow"></span>
+  <input id="search" type="search" placeholder="Search topics…" aria-label="Search topics">
+  <button class="iconbtn" type="button" onclick="toggleTheme()" title="Light / dark">◐</button>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>Getting Started</h4>
+<a href="index.html">Home</a>
+<a href="intro.html">Introduction</a>
+<a href="structure.html">Program Structure</a>
+<h4>Basics</h4>
+<a href="number-systems.html">Number Systems</a>
+<a href="names.html">Names and Numbers</a>
+<a href="variables.html">Variables and Data Types</a>
+<a href="memory.html">Memory Access</a>
+<a href="registers.html">Registers and Flags</a>
+<a href="addressing.html">Addressing Modes</a>
+<h4>Input and Output</h4>
+<a href="io.html">Input / Output (INT 21H)</a>
+<a href="strings-display.html">Displaying Strings</a>
+<h4>Instructions</h4>
+<a href="mov.html">MOV and XCHG</a>
+<a href="arithmetic.html">Arithmetic</a>
+<a href="muldiv.html">MUL, DIV and Expressions</a>
+<a href="stack.html">Stack and I/O Ports</a>
+<h4>Program Control</h4>
+<a href="jumps.html">Jumps and CMP</a>
+<a href="structures.html">if-else and while</a>
+<a href="loops.html">LOOP and JCXZ</a>
+<h4>Advanced Instructions</h4>
+<a href="procedures.html">Procedures (CALL/RET)</a>
+<a href="logic.html">Logic and TEST</a>
+<a href="shift-rotate.html">Shift and Rotate</a>
+<a href="string-instr.html">String Instructions</a>
+<a href="string-programs.html">String Programs</a>
+<h4>Complete Programs</h4>
+<a href="programs.html">Complete Programs</a>
+<h4>Past Questions (Solved)</h4>
+<a href="past-basics.html" class="active">Q: Basics, MOV, Stack</a>
+<a href="past-arith.html">Q: Arithmetic</a>
+<a href="past-control.html">Q: Decisions and Loops</a>
+<a href="past-procs.html">Q: Procedures and Logic</a>
+<a href="past-strings.html">Q: Strings and Arrays</a>
+<h4>Reference</h4>
+<a href="cheatsheet.html">Cheat Sheet</a></nav>
+<main>
+<h1>Past Questions: Basics</h1><p class="lead">Names, numbers, variables, addressing modes, MOV rules and the stack.</p>
+<div class="navbtns"><a href="programs.html">❮ Previous</a><span></span><a href="past-arith.html">Next ❯</a></div>
+
+<p>Questions on names, numbers, variables, addressing modes, MOV rules and the stack.</p><div class="callout tip"><b>Exam tip:</b> Try each question on paper first, then open <b>Show answer</b>. The source shows the exam it came from (finals 2017–2024, term tests TT1/TT2, tutorials).</div><div class="toolbar"><button type="button" data-answers="open">Show all answers</button><button type="button" data-answers="close">Hide all answers</button></div><div class="qa" id="q1"><div class="q"><span class="qn">Q1</span><span class="qsrc">2018, 2022</span><div class="qt">Identify the addressing mode of each instruction: <code>MOV CL,34H</code>, <code>MOV BX,[1472H]</code>, <code>MOV DS,AX</code>, <code>MOV AX,[SI+BX+04]</code>, <code>ADD AX,[BX]</code>, <code>SUB CX,-2[BX]</code>, <code>JZ 0AH</code>, <code>CLC</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Instruction</th><th>Addressing mode</th></tr><tr><td><code>MOV CL,34H</code></td><td>Immediate</td></tr><tr><td><code>MOV BX,[1472H]</code></td><td>Direct</td></tr><tr><td><code>MOV DS,AX</code></td><td>Register</td></tr><tr><td><code>MOV AX,[SI+BX+04]</code></td><td>Based indexed with displacement</td></tr><tr><td><code>ADD AX,[BX]</code></td><td>Register indirect</td></tr><tr><td><code>SUB CX,-2[BX]</code></td><td>Based (BX + displacement −2)</td></tr><tr><td><code>JZ 0AH</code></td><td>Relative</td></tr><tr><td><code>CLC</code></td><td>Implied</td></tr></table></div></div></details></div><div class="qa" id="q2"><div class="q"><span class="qn">Q2</span><span class="qsrc">2017</span><div class="qt">Explain implied addressing and direct addressing with an example each.</div></div><details><summary>Show answer</summary><div class="ans"><div class="explain"><p><b>Implied:</b> the operand is not written; the instruction itself says what it works on. <code>CLC</code> clears CF, <code>STD</code> sets DF.</p><p><b>Direct:</b> the 16-bit offset of the memory operand is written in the instruction. <code>MOV AX,[1234H]</code> loads the word at DS:1234H into AX; <code>MOV AL,NUM1</code> is also direct.</p></div></div></details></div><div class="qa" id="q3"><div class="q"><span class="qn">Q3</span><span class="qsrc">Class note</span><div class="qt">DS = 3050H, BX = 0020H, SI = 0010H. Find the physical address accessed by <code>MOV DX,[BX+SI+0AH]</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>EA = BX + SI + 0AH
+   = 0020H + 0010H + 000AH = 003AH
+PA = DS × 10H + EA
+   = 30500H + 003AH = 3053AH</code></pre></div></div><div></div></div><div class="explain"><p>Based indexed with displacement; the default segment is DS because BX is the base.</p></div></div></details></div><div class="qa" id="q4"><div class="q"><span class="qn">Q4</span><span class="qsrc">2017</span><div class="qt">Which of these MOV instructions are valid? Give the reason for each invalid one: <code>MOV CX,AL</code>, <code>MOV DS,437AH</code>, <code>MOV CL,[BX]</code>, <code>MOV 43H[SI],DH</code>, <code>MOV CS:[BX],DL</code>, <code>MOV BX,CH</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Instruction</th><th>Valid?</th><th>Reason</th></tr><tr><td><code>MOV CX,AL</code></td><td>Invalid</td><td>size mismatch (16-bit ← 8-bit)</td></tr><tr><td><code>MOV DS,437AH</code></td><td>Invalid</td><td>immediate cannot go into a segment register</td></tr><tr><td><code>MOV CL,[BX]</code></td><td>Valid</td><td>byte from memory at DS:BX</td></tr><tr><td><code>MOV 43H[SI],DH</code></td><td>Valid</td><td>register to memory (indexed)</td></tr><tr><td><code>MOV CS:[BX],DL</code></td><td>Valid</td><td>segment override: memory at CS:BX</td></tr><tr><td><code>MOV BX,CH</code></td><td>Invalid</td><td>size mismatch</td></tr></table></div></div></details></div><div class="qa" id="q5"><div class="q"><span class="qn">Q5</span><span class="qsrc">2022, 2023, TT2</span><div class="qt">Which names are legal? <code>TWO WORDS</code>, <code>?1</code>, <code>Two_Words</code>, <code>.@?</code>, <code>$145</code>, <code>LET'S_GO</code>, <code>T=.</code>, <code>Message.1</code>, <code>dogs&amp;cats</code>, <code>1ST</code></div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Name</th><th>Legal?</th><th>Reason</th></tr><tr><td><code>TWO WORDS</code></td><td>No</td><td>space</td></tr><tr><td><code>?1</code></td><td>Yes</td><td>? allowed, not starting with a digit</td></tr><tr><td><code>Two_Words</code></td><td>Yes</td><td>letters and _</td></tr><tr><td><code>.@?</code></td><td>Yes</td><td>period first, @ and ? allowed</td></tr><tr><td><code>$145</code></td><td>Yes</td><td>$ allowed</td></tr><tr><td><code>LET'S_GO</code></td><td>No</td><td>apostrophe not allowed</td></tr><tr><td><code>T=.</code></td><td>No</td><td>= not allowed; period not first</td></tr><tr><td><code>Message.1</code></td><td>No</td><td>period not first</td></tr><tr><td><code>dogs&amp;cats</code></td><td>No</td><td>&amp; not allowed</td></tr><tr><td><code>1ST</code></td><td>No</td><td>starts with a digit</td></tr></table></div></div></details></div><div class="qa" id="q6"><div class="q"><span class="qn">Q6</span><span class="qsrc">2023</span><div class="qt">Which numbers are legal? If legal, say binary, decimal or hex: <code>246</code>, <code>246h</code>, <code>1001</code>, <code>1,101</code>, <code>2A3h</code>, <code>FFFEh</code>, <code>0Ah</code>, <code>Bh</code>, <code>1110b</code></div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Number</th><th>Legal?</th><th>Type / reason</th></tr><tr><td><code>246</code></td><td>Yes</td><td>decimal</td></tr><tr><td><code>246h</code></td><td>Yes</td><td>hex</td></tr><tr><td><code>1001</code></td><td>Yes</td><td>decimal</td></tr><tr><td><code>1,101</code></td><td>No</td><td>comma</td></tr><tr><td><code>2A3h</code></td><td>Yes</td><td>hex</td></tr><tr><td><code>FFFEh</code></td><td>No</td><td>hex must start with a digit (0FFFEh)</td></tr><tr><td><code>0Ah</code></td><td>Yes</td><td>hex</td></tr><tr><td><code>Bh</code></td><td>No</td><td>starts with a letter (0Bh)</td></tr><tr><td><code>1110b</code></td><td>Yes</td><td>binary</td></tr></table></div></div></details></div><div class="qa" id="q7"><div class="q"><span class="qn">Q7</span><span class="qsrc">2023</span><div class="qt">Find the offset of each variable if A starts at 0000H: <code>A DB 7</code>, <code>B DW 1ABCH</code>, <code>C DB 'HELLO'</code>, <code>D DB 3</code>. Show the bytes in memory.</div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Offset</th><th>Byte</th><th>Variable</th></tr><tr><td>0000H</td><td>07H</td><td>A</td></tr><tr><td>0001H</td><td>BCH</td><td>B (low byte)</td></tr><tr><td>0002H</td><td>1AH</td><td>B (high byte)</td></tr><tr><td>0003H</td><td>48H 'H'</td><td>C</td></tr><tr><td>0004H</td><td>45H 'E'</td><td></td></tr><tr><td>0005H</td><td>4CH 'L'</td><td></td></tr><tr><td>0006H</td><td>4CH 'L'</td><td></td></tr><tr><td>0007H</td><td>4FH 'O'</td><td></td></tr><tr><td>0008H</td><td>03H</td><td>D</td></tr></table></div><p>So A = 0000H, B = 0001H, C = 0003H, D = 0008H. B is stored low byte first (little-endian).</p></div></details></div><div class="qa" id="q8"><div class="q"><span class="qn">Q8</span><span class="qsrc">2022 (similar)</span><div class="qt">Given <code>B1 DB 10H</code> followed by <code>W1 DW 1234H</code>, which instructions are legal and what is moved? <code>MOV AX,B1</code>, <code>MOV AL,BYTE PTR W1</code>, <code>MOV AH,BYTE PTR W1+1</code>, <code>MOV AX,WORD PTR B1</code>, <code>MOV W1,AL</code>, <code>MOV BYTE PTR W1,5</code></div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Instruction</th><th>Legal?</th><th>Result</th></tr><tr><td><code>MOV AX,B1</code></td><td>No</td><td>B1 is a byte, AX is a word</td></tr><tr><td><code>MOV AL,BYTE PTR W1</code></td><td>Yes</td><td>AL = 34H (low byte of W1)</td></tr><tr><td><code>MOV AH,BYTE PTR W1+1</code></td><td>Yes</td><td>AH = 12H (high byte)</td></tr><tr><td><code>MOV AX,WORD PTR B1</code></td><td>Yes</td><td>AX = 3410H (B1 = 10H, next byte 34H)</td></tr><tr><td><code>MOV W1,AL</code></td><td>No</td><td>word ← byte</td></tr><tr><td><code>MOV BYTE PTR W1,5</code></td><td>Yes</td><td>low byte of W1 becomes 05H, W1 = 1205H</td></tr></table></div><p>This is a representative version of the 2022 question; the method is the same for any declarations.</p></div></details></div><div class="qa" id="q9"><div class="q"><span class="qn">Q9</span><span class="qsrc">TT1-2026</span><div class="qt">Write three different instructions that clear AX, and say which is preferred.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid one"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>MOV AX, 0       ; 3 bytes
+XOR AX, AX      ; 2 bytes  (preferred)
+SUB AX, AX      ; 2 bytes</code></pre></div></div><div></div></div><div class="explain"><p>XOR AX,AX is preferred: it is shorter (2 bytes instead of 3), so it saves memory and is fast.</p></div></div></details></div><div class="qa" id="q10"><div class="q"><span class="qn">Q10</span><span class="qsrc">2018</span><div class="qt">Why is XOR AX,AX used instead of MOV AX,0?</div></div><details><summary>Show answer</summary><div class="ans"><div class="explain"><p>Both make AX = 0, but XOR AX,AX is a 2-byte instruction while MOV AX,0 needs 3 bytes (the 16-bit immediate 0000H is stored in it). XOR therefore uses less memory and is fetched faster. It also sets ZF = 1 and clears CF.</p></div></div></details></div><div class="qa" id="q11"><div class="q"><span class="qn">Q11</span><span class="qsrc">TT1-2026</span><div class="qt">Write a program that (i) stores a 2-digit number NUM1 in the data segment, (ii) initialises DS, adds 14H to NUM1 and stores it back, (iii) takes a letter as input and displays it, (iv) terminates.</div></div><details><summary>Show answer</summary><div class="ans"><div class="pgrid"><div><div class="codebox"><div class="code-h"><span>8086 Assembly</span><button class="copy" type="button">Copy</button></div><pre class="asm"><code>.MODEL SMALL
+.STACK 100H
+.DATA
+    NUM1 DB 25H
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AL, NUM1
+    ADD AL, 14H
+    MOV NUM1, AL         ; NUM1 = 39H
+    MOV AH, 01H          ; read a letter
+    INT 21H
+    MOV DL, AL
+    MOV AH, 02H          ; display it
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</code></pre></div></div><div><figure class="flow"><figcaption>Flowchart</figcaption><pre class="mermaid">
+flowchart TD
+A1(["Start"]) --> B1["Init DS"] --> C1["AL = NUM1 + 14H"] --> D1["NUM1 = AL"] --> E1[/"Read letter"/] --> F1[/"Display letter"/] --> X1(["Exit"])
+</pre></figure></div></div></div></details></div><div class="qa" id="q12"><div class="q"><span class="qn">Q12</span><span class="qsrc">2017, 2022</span><div class="qt">SP = 0100H. Show SP and the stack after <code>PUSH AX</code>, <code>PUSH BX</code>, <code>POP CX</code>, <code>PUSHF</code>, <code>POPF</code>.</div></div><details><summary>Show answer</summary><div class="ans"><div class="tbl"><table class=""><tr><th>Instruction</th><th>SP</th><th>Explanation</th></tr><tr><td>start</td><td>0100H</td><td>empty stack</td></tr><tr><td><code>PUSH AX</code></td><td>00FEH</td><td>AX stored at SS:00FEH</td></tr><tr><td><code>PUSH BX</code></td><td>00FCH</td><td>BX stored at SS:00FCH</td></tr><tr><td><code>POP CX</code></td><td>00FEH</td><td>CX = old BX</td></tr><tr><td><code>PUSHF</code></td><td>00FCH</td><td>FLAGS stored at SS:00FCH</td></tr><tr><td><code>POPF</code></td><td>00FEH</td><td>FLAGS restored; AX still on the stack</td></tr></table></div><p>PUSH: SP = SP − 2 then store. POP: read then SP = SP + 2. Last in, first out.</p></div></details></div>
+<div class="navbtns"><a href="programs.html">❮ Previous</a><span></span><a href="past-arith.html">Next ❯</a></div>
+<footer>8086 Assembly Language Tutorial · EEE 0714 3233 Microprocessor and Embedded System, SUST · Built from class notes, EMU8086 code and past papers (2017–2024).</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>
